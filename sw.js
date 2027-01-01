@@ -1,8 +1,9 @@
 /* Elinkaari service worker
    - Sovelluksen omat tiedostot: verkko ensin (ohittaa GitHub Pagesin 10 min välimuistin),
      varalla viimeksi tallennettu versio, jos verkkoa ei ole.
+   Lehden sarjakuvafontti (Google Fonts) tallennetaan välimuistiin, jotta se toimii ilman verkkoa.
    Päivitä VERSION samalla kun index.html:n APP_VERSION muuttuu. */
-const VERSION = '2027.01.01-4';
+const VERSION = '2027.01.01-5';
 const CACHE = 'elinkaari-' + VERSION;
 const CORE = [
   './',
@@ -85,6 +86,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (LIBS.includes(url.origin + url.pathname)) { e.respondWith(staleWhileRevalidate(req)); return; }
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') { e.respondWith(staleWhileRevalidate(req)); return; }
   if (url.origin !== self.location.origin) return;
   const scope = new URL(self.registration.scope);
   if (!url.pathname.startsWith(scope.pathname)) return;
