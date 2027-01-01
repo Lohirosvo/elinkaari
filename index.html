@@ -210,7 +210,7 @@ select{font:inherit;font-size:16px;min-height:48px;width:100%;max-width:220px;pa
   <div class="wrap">
     <div class="card">
       <h2>Tieto</h2>
-      <p class="lead">Tutkittua tietoa pitkästä parisuhteesta: faktat, kuvat ja pelisäännöt. Merkintä kertoo, kuinka vahva näyttö on.</p>
+      <p class="lead">Tutkittua tietoa pitkästä parisuhteesta: faktat, kuvat, keho ja suhde sekä pelisäännöt. Merkintä kertoo, kuinka vahva näyttö on.</p>
       <div class="legend" style="margin-top:10px">
         <div><span class="lbl Tuettu">Tuettu</span>useita tutkimuksia tai laaja aineisto</div>
         <div><span class="lbl Osittain">Osittain</span>tutkimusnäyttöä, mutta rajattua tai yhden tutkimusryhmän</div>
@@ -229,6 +229,9 @@ select{font:inherit;font-size:16px;min-height:48px;width:100%;max-width:220px;pa
         <div class="car" id="car" tabindex="0" aria-roledescription="karuselli" aria-label="Faktat kuvina, pyyhkäise sivulle"></div>
         <div class="carnav"><button type="button" id="carPrev" aria-label="Edellinen kuva">‹</button><div class="dots2" id="carDots" aria-hidden="true"></div><button type="button" id="carNext" aria-label="Seuraava kuva">›</button></div>
       </section>
+    <h2 class="sec">Keho ja suhde</h2>
+    <p class="note" style="margin-top:2px">Miten yhteinen liikunta, illan mieli ja riitojen sävy näkyvät kehossa.</p>
+    <div id="bodyList"></div>
     <h2 class="sec">Pelisäännöt</h2>
     <div id="rules"></div>
   </div>
@@ -484,7 +487,7 @@ footer textarea{display:block;width:100%;font:15px/1.4 ui-monospace,monospace;pa
 
 <script>
 {
-const APP_VERSION = '2027.01.01-7'; /* päivitä samalla sw.js:n VERSION */
+const APP_VERSION = '2027.01.01-8'; /* päivitä samalla sw.js:n VERSION */
 
 /* ---------- Sisältö ---------- */
 const PH = [
@@ -585,10 +588,15 @@ const FACTS = [
   ['Kun mies oli läheinen vaimon vanhempien kanssa, eroriski oli 20 % pienempi. Kun vaimo oli läheinen miehen vanhempien kanssa, eroriski oli 20 % suurempi.', 'Osittain', 'Orbuch ym. 2013, 373 paria, 16 vuoden seuranta'],
   ['Yli 60 % naisista koki anopin aiheuttaneen pitkäkestoista stressiä. Miehistä anopista valitti 15 %.', 'Osittain', 'Apter 2009, haastattelututkimus'],
   ['Sekä miehet että naiset riitelivät anoppinsa kanssa enemmän kuin oman äitinsä kanssa.', 'Osittain', 'Arizona State University 2022'],
-  ['Romeo ja Julia -ilmiö on myytti: suvun vastustus ei lisännyt rakkautta vaan liittyi huonompaan suhteeseen.', 'Tuettu', 'Sinclair, Hood & Wright 2014']
+  ['Romeo ja Julia -ilmiö on myytti: suvun vastustus ei lisännyt rakkautta vaan liittyi huonompaan suhteeseen.', 'Tuettu', 'Sinclair, Hood & Wright 2014'],
+  ['Keho sopeutuu liikuntaan koko elämän, sukupuolesta ja sairauksista riippumatta. Eniten kehittyy se, jonka lähtökunto on heikoin.', 'Tuettu', 'Mølmen ym. 2024, katsaus 353 tutkimuksesta'],
+  ['Illan hyvä mieli liittyi tutkimuksessa solujen parempaan energiakuntoon muutaman päivän viiveellä.', 'Osittain', 'Picard ym. 2018, pieni otos'],
+  ['Vihamielisen riidan jälkeen pieni haava parani hitaammin kuin tukea antavan keskustelun jälkeen.', 'Osittain', 'Kiecolt-Glaser ym. 2005']
 ];
 
 const DAILY = [
+  'Lähtekää yhdessä kävelylle, vaikka vartiksi.',
+  'Päättäkää ilta yhteen hyvään hetkeen: kiitos, nauru tai kosketus.',
   'Kysy tänään: mikä oli päiväsi paras hetki?',
   'Halaa tänään kunnolla, ei vain ohimennen.',
   'Kiitä yhdestä arjen teosta ääneen.',
@@ -886,6 +894,9 @@ const SLIDES = [
    v:ageBars()},
   {t:'Anoppi-paradoksi', c:'Miehen läheinen suhde vaimon vanhempiin pienensi eroriskiä, vaimon läheinen suhde miehen vanhempiin suurensi sitä. Lisää Anoppi-välilehdellä.', l:'Osittain', s:'Orbuch ym. 2013, 373 paria, 16 vuoden seuranta',
    v:''},
+  {t:'Liikunta kannattaa aina', c:'Useampi yhteinen liikuntakerta viikossa tuo enemmän kuin harva. Keho sopeutuu koko elämän, ja eniten kehittyy se, jonka lähtökunto on heikoin.', l:'Tuettu', s:'Mølmen ym. 2024, katsaus 353 tutkimuksesta', sch:1,
+   v:`<line x1="40" y1="170" x2="300" y2="170" class="sw" stroke-width="2"/>${tx(40, 24, 'hyöty', 'font-size="12" opacity=".8"')}
+      ${[[2, 60], [4, 100], [6, 140]].map(([n, h], i) => `<rect x="${70 + i * 80}" y="${170 - h}" width="50" height="${h}" rx="6" class="${i === 2 ? 'a' : 'm'}"/>` + tx(95 + i * 80, 188, n + ' krt/vk', 'text-anchor="middle" font-size="12"')).join('')}`},
   {t:'Joka toinen menee naimisiin', c:'Jos vuoden 2025 tahti jatkuisi, naimattomista naisista 51 % ja miehistä 46 % menisi naimisiin ennen 50 vuoden ikää.', l:'Tilasto', s:'Tilastokeskus 2026',
    v:dots100(26, 20, 51, 'Naiset 51 %') + dots100(176, 20, 46, 'Miehet 46 %')}
 ];
@@ -932,6 +943,15 @@ $('car').addEventListener('keydown', e => {
 });
 
 /* ---------- Pelisäännöt ---------- */
+const BODY = [
+  {t:'Liikkukaa yhdessä', x:'Keho sopeutuu liikuntaan koko elämän, iästä, sukupuolesta ja sairauksista riippumatta. Eniten kehittyy se, jonka lähtökunto on heikoin, ja useampi kerta viikossa tuo enemmän kuin harva. Yhteinen lenkki on samalla yhteistä aikaa.', d:'Sopikaa useampi yhteinen liikuntakerta viikkoon, välillä reippaammin, jos terveys sallii.', l:'Tuettu', s:'Mølmen ym. 2024, katsaus 353 tutkimuksesta (5 973 osallistujaa): harjoitusmäärä, teho ja tiheys lisäsivät lihasten energiantuotantokykyä, ja sopeutumiskyky säilyi koko elämän.'},
+  {t:'Päättäkää ilta hyvään hetkeen', x:'Illan hyvä mieli liittyi tutkimuksessa solujen parempaan energiakuntoon muutaman päivän viiveellä. Pitkä hoivastressi liittyi heikompaan energiakuntoon, ja illan hyvä mieli selitti osan erosta.', d:'Ennen nukkumaanmenoa yksi hyvä hetki: kiitos, nauru tai kosketus. Jos toinen kantaa hoivavastuuta, jakakaa kuormaa.', l:'Osittain', s:'Picard ym. 2018: tutkittavina äidit, pieni otos, yhteys eikä syy. Mittaus tehtiin verisoluista.'},
+  {t:'Riita tuntuu kehossa', x:'Kun pari riiteli vihamielisesti, tulehdusarvot nousivat enemmän kuin sovinnollisemmilla pareilla. Pieni haava parani hitaammin riitakeskustelun kuin tukea antavan keskustelun jälkeen.', d:'Pehmeä aloitus ja ylenkatseen välttäminen suojaavat suhteen lisäksi myös kehoa.', l:'Osittain', s:'Kiecolt-Glaser ym. 2005 ja 2015, laboratoriotutkimukset avioparien riidoista.'}
+];
+function renderBody() {
+  $('bodyList').innerHTML = BODY.map(r => `<div class="card rule"><h3>${esc(r.t)}</h3><p>${esc(r.x)}</p><p style="margin-top:8px"><b>Teko:</b> ${esc(r.d)}</p>
+    <details><summary><span class="lbl ${r.l}">${r.l}</span>Mihin tämä perustuu</summary><ul class="src"><li>${esc(r.s)}</li></ul></details></div>`).join('');
+}
 function renderRules() {
   $('rules').innerHTML = RULES.map(r => `<div class="card rule"><h3>${esc(r.t)}</h3><p>${esc(r.x)}</p>
     <details><summary><span class="lbl ${r.l}">${r.l}</span>Mihin tämä perustuu</summary><ul class="src"><li>${esc(r.s)}</li></ul></details></div>`).join('');
@@ -1399,6 +1419,7 @@ document.addEventListener('change', e => { if (e.target.tagName === 'SELECT' && 
 /* ---------- Käynnistys ---------- */
 $('ver').textContent = APP_VERSION;
 renderRules();
+renderBody();
 renderSlides();
 renderAnoppi();
 renderSatiiri();
