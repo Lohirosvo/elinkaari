@@ -31,9 +31,9 @@ header{background:var(--band);color:var(--bandk)}
 header .wrap{padding-top:18px;padding-bottom:12px}
 header h1{font-size:32px;font-weight:800;letter-spacing:-.01em}
 header p{margin:2px 0 0;opacity:.8}
-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:0 16px 10px;max-width:680px;margin:0 auto}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:0 16px 10px;max-width:680px;margin:0 auto}
 .navband{position:sticky;top:0;z-index:5;background:var(--band)}
-nav button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--bandk);opacity:.75;font-weight:600;font-size:14px;white-space:nowrap;padding:0 4px}
+nav button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--bandk);opacity:.75;font-weight:600;font-size:14px;white-space:nowrap;padding:0 2px}
 nav button[aria-selected=true]{background:var(--bandk);color:var(--band);opacity:1}
 .sysbar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--acc);color:var(--acck);font-weight:600}
 .sysbar button{border:0;border-radius:8px;padding:8px 14px;background:var(--acck);color:var(--acc);min-height:40px}
@@ -47,9 +47,10 @@ nav button[aria-selected=true]{background:var(--bandk);color:var(--band);opacity
 <div id="upd" class="sysbar" hidden><span>Uusi versio on valmis.</span><button id="updBtn" type="button">Päivitä</button></div>
 <div class="navband">
   <nav role="tablist" aria-label="Näkymät">
-    <button role="tab" id="t-vaihe" aria-selected="true" data-tab="vaihe">Missä mennään</button>
+    <button role="tab" id="t-vaihe" aria-selected="true" data-tab="vaihe">Vaihe</button>
     <button role="tab" id="t-kunto" aria-selected="false" data-tab="kunto">Kuntoarvio</button>
-    <button role="tab" id="t-saannot" aria-selected="false" data-tab="saannot">Pelisäännöt</button>
+    <button role="tab" id="t-saannot" aria-selected="false" data-tab="saannot">Säännöt</button>
+    <button role="tab" id="t-anoppi" aria-selected="false" data-tab="anoppi">Anoppi</button>
   </nav>
 </div>
 
@@ -228,6 +229,43 @@ select{font:inherit;font-size:16px;min-height:48px;width:100%;max-width:220px;pa
     <div id="rules"></div>
   </div>
 </section>
+<style>
+.ahero{background:var(--band);color:var(--bandk);padding:16px 0 18px}
+.ahero h2{font-size:30px;line-height:1.08}
+.ahero p{margin:6px 0 0;opacity:.9}
+.ahero svg{display:block;width:100%;max-width:460px;height:auto;margin:10px auto 0}
+.ahero svg text{fill:var(--bandk);font-family:system-ui,-apple-system,Roboto,sans-serif;font-weight:600}
+.ahero .a{fill:var(--acc)}.ahero .w{fill:var(--bandk)}.ahero .sm{stroke:var(--bandk);stroke-opacity:.45;fill:none}
+.ahero svg text.at{fill:var(--acc)}
+.ahero .so{font-size:13px;opacity:.85;margin-top:6px}.ahero .lbl{color:var(--bandk)}
+.stat b{display:block;font-size:30px;line-height:1.05;color:var(--acc);font-weight:800;margin-bottom:4px}
+.stat h3{font-size:18px;margin:0 0 6px}
+.stat p{margin:0}
+.stat .note{margin-top:8px}
+.rq{padding:12px 0;border-top:1px solid var(--line)}
+.rq:first-of-type{border-top:0}
+.rq p{margin:0 0 8px;font-weight:600}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+.who h3{font-size:19px;margin:0 0 8px}
+</style>
+<section id="p-anoppi" role="tabpanel" aria-labelledby="t-anoppi" hidden>
+  <div class="ahero">
+    <div class="wrap">
+      <h2>Anoppi ja muut ulkopuoliset</h2>
+      <p>Suku, kaverit ja entiset kumppanit vaikuttavat suhteeseen. Tutkimuksissa vaikutus näkyy selvästi.</p>
+      <svg id="anoppiSvg" viewBox="0 0 320 178" role="img" aria-label="Anoppi-paradoksi: miehen läheisyys vaimon vanhempiin pienensi eroriskiä 20 %, vaimon läheisyys miehen vanhempiin suurensi sitä 20 %"></svg>
+      <div class="so"><span class="lbl Osittain">Osittain</span>Orbuch ym. 2013: 373 paria, seuranta 16 vuotta</div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div id="famList"></div>
+    <div class="card" id="rajaCard"></div>
+    <h2 style="font-size:22px;margin:22px 0 4px">Kuka vaikuttaa</h2>
+    <div id="whoList"></div>
+  </div>
+</section>
 </main>
 
 <style>
@@ -248,7 +286,7 @@ footer .btn{min-height:44px;font-size:14px}
 
 <script>
 {
-const APP_VERSION = '2027.01.01-3'; /* päivitä samalla sw.js:n VERSION */
+const APP_VERSION = '2027.01.01-4'; /* päivitä samalla sw.js:n VERSION */
 
 /* ---------- Sisältö ---------- */
 const PH = [
@@ -345,7 +383,11 @@ const FACTS = [
   ['Kiitollisuuden tunne kumppania kohtaan ennusti, ketkä olivat yhä yhdessä yhdeksän kuukauden päästä.', 'Osittain', 'Gordon ym. 2012'],
   ['Mitä enemmän pari nauroi yhdessä kertoessaan, miten tapasi, sitä läheisemmäksi ja tuetummaksi suhde koettiin.', 'Osittain', 'Kurtz & Algoe 2015, 71 paria'],
   ['Eläkkeelle siirtyminen lisäsi ristiriitoja hetkellisesti, etenkin kun toinen jäi eläkkeelle ja toinen jatkoi töissä.', 'Osittain', 'Moen, Kim & Hofmeister 2001'],
-  ['Huuma kesti haastatteluissa tyypillisesti muutamasta kuukaudesta muutamaan vuoteen.', 'Osittain', 'Tennov 1979']
+  ['Huuma kesti haastatteluissa tyypillisesti muutamasta kuukaudesta muutamaan vuoteen.', 'Osittain', 'Tennov 1979'],
+  ['Kun mies oli läheinen vaimon vanhempien kanssa, eroriski oli 20 % pienempi. Kun vaimo oli läheinen miehen vanhempien kanssa, eroriski oli 20 % suurempi.', 'Osittain', 'Orbuch ym. 2013, 373 paria, 16 vuoden seuranta'],
+  ['Yli 60 % naisista koki anopin aiheuttaneen pitkäkestoista stressiä. Miehistä anopista valitti 15 %.', 'Osittain', 'Apter 2009, haastattelututkimus'],
+  ['Sekä miehet että naiset riitelivät anoppinsa kanssa enemmän kuin oman äitinsä kanssa.', 'Osittain', 'Arizona State University 2022'],
+  ['Romeo ja Julia -ilmiö on myytti: suvun vastustus ei lisännyt rakkautta vaan liittyi huonompaan suhteeseen.', 'Tuettu', 'Sinclair, Hood & Wright 2014']
 ];
 
 const DAILY = [
@@ -642,11 +684,14 @@ const SLIDES = [
       <circle cx="${30 + 11 * 10.8}" cy="120" r="10" class="a"/>${tx(30 + 11 * 10.8, 80, '11 v', 'text-anchor="middle" font-size="40" font-weight="800" class="at"')}`},
   {t:'Naimisiin reilusti yli kolmekymppisinä', c:'Keski-ikä avioliittoa solmittaessa vuonna 2025, kun puolisot olivat eri sukupuolta.', l:'Tilasto', s:'Tilastokeskus: Siviilisäädyn muutokset 2025',
    v:ageBars()},
+  {t:'Anoppi-paradoksi', c:'Miehen läheinen suhde vaimon vanhempiin pienensi eroriskiä, vaimon läheinen suhde miehen vanhempiin suurensi sitä. Lisää Anoppi-välilehdellä.', l:'Osittain', s:'Orbuch ym. 2013, 373 paria, 16 vuoden seuranta',
+   v:''},
   {t:'Joka toinen menee naimisiin', c:'Jos vuoden 2025 tahti jatkuisi, naimattomista naisista 51 % ja miehistä 46 % menisi naimisiin ennen 50 vuoden ikää.', l:'Tilasto', s:'Tilastokeskus 2026',
    v:dots100(26, 20, 51, 'Naiset 51 %') + dots100(176, 20, 46, 'Miehet 46 %')}
 ];
 let slideIx = 0;
 function renderSlides() {
+  SLIDES.forEach(x => { if (x.t === 'Anoppi-paradoksi') x.v = anoppiSvg(); });
   $('car').innerHTML = SLIDES.map((x, i) => `<article class="sl" aria-label="Kuva ${i + 1}/${SLIDES.length}: ${esc(x.t)}">
     <h3>${esc(x.t)}</h3><svg ${V} aria-label="${esc(x.t)}">${x.v}</svg>
     <p>${esc(x.c)}</p>
@@ -692,11 +737,70 @@ function renderRules() {
     <details><summary><span class="lbl ${r.l}">${r.l}</span>Mihin tämä perustuu</summary><ul class="src"><li>${esc(r.s)}</li></ul></details></div>`).join('');
 }
 
+/* ---------- Anoppi ---------- */
+const FAM = [
+  {b:'−20 % / +20 %', h:'Anoppi-paradoksi', t:'Kun mies oli läheinen vaimon vanhempien kanssa, eroriski oli 16 vuoden aikana 20 % pienempi. Kun vaimo oli läheinen miehen vanhempien kanssa, eroriski oli 20 % suurempi.', n:'Tutkijan tulkinta: naiset kokivat läheisyyden helpommin puuttumiseksi, joten rajat ratkaisevat.', l:'Osittain', s:'Orbuch ym. 2013: 373 yhdysvaltalaista paria, seuranta ensimmäisestä avioliittovuodesta'},
+  {b:'60 % / 15 %', h:'Anoppi kuormittaa enemmän naisia', t:'Yli 60 % naisista koki miehensä äidin aiheuttaneen pitkäkestoista stressiä. Miehistä anopista valitti 15 %. Kiistat koskivat useimmin lastenhoitoa ja kotitöitä.', l:'Osittain', s:'Apter 2009, haastattelututkimus (163 henkeä)'},
+  {h:'Riidat appivanhempien kanssa kantautuvat liittoon', t:'Keskimäärin lähes 20 vuotta naimisissa olleilla vaimojen erimielisyydet appivanhempien kanssa ennustivat myöhemmin heikompaa kokemusta avioliiton onnistumisesta.', l:'Osittain', s:'Bryant, Conger & Meehan 2001'},
+  {h:'Läheisten hyväksyntä kantaa', t:'Kun perhe ja kaverit hyväksyivät suhteen, rakkaus ja sitoutuminen olivat vahvempia. Tulos toistui kyselyssä, tarinakokeessa ja laboratoriokokeessa.', l:'Tuettu', s:'Sinclair, Felmlee, Sprecher & Wright 2015 (858 vastaajaa); Sprecher & Felmlee 1992'},
+  {h:'Romeo ja Julia -ilmiö on myytti', t:'Suvun vastustus ei lisännyt rakkautta. Häirintä ja paheksunta liittyivät päinvastoin huonompaan suhteeseen.', l:'Tuettu', s:'Sinclair, Hood & Wright 2014, toisto vuoden 1972 tutkimukselle'},
+  {h:'Yksikin tukija auttaa', t:'Kun mielipiteet olivat ristiriitaiset, esimerkiksi kaverit puolesta ja suku vastaan, tulokset olivat lähellä tilannetta, jossa kaikki hyväksyivät.', l:'Osittain', s:'Sinclairin tutkimusryhmä, In-Mind-katsaus'},
+  {h:'Anopin kanssa riidellään enemmän kuin äidin', t:'Sekä miehet että naiset kertoivat enemmän ristiriidoista anoppinsa kuin oman äitinsä kanssa.', l:'Osittain', s:'Arizona State University, Evolutionary Psychological Science 2022'}
+];
+const RAJA = [
+  {q:'Olen puolisoni puolella, kun suku arvostelee häntä.', d:'Sano suvulle, että olette asiasta yhtä mieltä. Erimielisyydet puhutaan kahden kesken.'},
+  {q:'Kumpikin hoitaa hankalat puheet oman sukunsa kanssa.', d:'Oma hoitaa omansa: sinä puhut omille vanhemmillesi, puoliso omilleen.'},
+  {q:'Emme kerro riidoistamme vanhemmille tai sisaruksille.', d:'Pitäkää riidat kahden kesken. Te annatte toisillenne anteeksi, mutta suku muistaa pidempään.'},
+  {q:'Juhlapyhät ja vierailut on sovittu etukäteen.', d:'Sopikaa joulut ja juhannukset vaikka vuorovuosin, ja vierailujen tahti ääneen.'},
+  {q:'Suvun neuvoja kuunnellaan, mutta päätökset teemme kahdestaan.', d:'Kiittäkää neuvosta ja päättäkää itse. Lastenhoito ja koti ovat teidän päätöksiänne.'},
+  {q:'Rahat, lainat ja takaukset suvun kanssa on sovittu yhdessä.', d:'Lainaa, isoa lahjaa tai takausta suvulle ei anneta ilman yhteistä päätöstä.'}
+];
+const WHO = [
+  {n:'Anoppi ja appiukko', k:'Neuvot lastenhoidosta ja kodista tuntuvat arvostelulta.', d:'Kiittäkää ja päättäkää itse. Rajat omien vanhempien kanssa vetää heidän oma lapsensa.', l:'Osittain', s:'Apter 2009; Orbuch ym. 2013'},
+  {n:'Omat vanhemmat', k:'Jäät välikädeksi, eikä puoliso tiedä, kumman puolella olet.', d:'Aikuisena oma perhe tulee ensin. Kerro se vanhemmillesi ystävällisesti mutta selvästi.', l:'Näkemys', s:'Perheneuvonnan yleinen neuvo'},
+  {n:'Sisarukset ja muu suku', k:'Perintö-, raha- ja hoivakysymykset riitauttavat.', d:'Sopikaa ensin kahden kesken, paljonko olette valmiita antamaan aikaa ja rahaa.', l:'Näkemys', s:'Perheneuvonnan yleinen neuvo'},
+  {n:'Kaverit', k:'Kaveri, joka arvostelee puolisoa, kuluttaa suhdetta hiljaa.', d:'Viettäkää aikaa ihmisten kanssa, jotka tukevat teitä parina, ja pitäkää kumpikin myös omat kaverit.', l:'Tuettu', s:'Sinclair ym. 2015; Felmlee 2001'},
+  {n:'Entinen puoliso', k:'Lasten asiat sekoittuvat vanhoihin riitoihin.', d:'Yhteydenpito asiallisena, näkyvänä ja lasten asioissa. Uusi puoliso ei ole viestinviejä.', l:'Näkemys', s:'Uusperhetyön yleinen suositus'}
+];
+let raja = RAJA.map(() => null);
+function anoppiSvg() {
+  const c = 160, k = 90 / 20;
+  return `<line x1="${c}" y1="8" x2="${c}" y2="150" class="sm" stroke-width="2" stroke-dasharray="4 4"/>
+    ${tx(c, 20, 'Mies läheinen vaimon vanhempien kanssa', 'text-anchor="middle" font-size="12"')}
+    <rect x="${c - 20 * k}" y="30" width="${20 * k}" height="34" rx="6" class="w"/>${tx(c - 20 * k - 6, 53, '−20 %', 'text-anchor="end" font-size="16" font-weight="800"')}
+    ${tx(c, 92, 'Vaimo läheinen miehen vanhempien kanssa', 'text-anchor="middle" font-size="12"')}
+    <rect x="${c}" y="102" width="${20 * k}" height="34" rx="6" class="a"/>${tx(c + 20 * k + 6, 125, '+20 %', 'font-size="16" font-weight="800" class="at"')}
+    ${tx(c - 8, 168, '← pienempi eroriski', 'text-anchor="end" font-size="11"')}${tx(c + 8, 168, 'suurempi eroriski →', 'font-size="11"')}`;
+}
+function renderAnoppi() {
+  $('anoppiSvg').innerHTML = anoppiSvg();
+  $('famList').innerHTML = FAM.map(f => `<div class="card stat">${f.b ? `<b>${esc(f.b)}</b>` : ''}<h3>${esc(f.h)}</h3><p>${esc(f.t)}</p>${f.n ? `<p class="note">${esc(f.n)}</p>` : ''}
+    <p class="note"><span class="lbl ${f.l}">${f.l}</span>${esc(f.s)}</p></div>`).join('');
+  $('whoList').innerHTML = WHO.map(w => `<div class="card who"><h3>${esc(w.n)}</h3>
+    <ul class="list kari"><li>${esc(w.k)}</li></ul><ul class="list teot"><li>${esc(w.d)}</li></ul>
+    <p class="note"><span class="lbl ${w.l}">${w.l}</span>${esc(w.s)}</p></div>`).join('');
+  renderRaja();
+}
+function renderRaja() {
+  const done = raja.every(v => v !== null);
+  const bad = RAJA.filter((_, i) => raja[i] !== null && raja[i] < 2);
+  let res = '';
+  if (done) {
+    const [cls, txt] = bad.length === 0 ? ['ok', 'Rajat kunnossa'] : bad.length <= 2 ? ['warn', 'Pientä hiottavaa'] : ['bad', 'Rajat vuotavat'];
+    res = `<div style="margin-top:14px"><span class="pill ${cls}">${txt}</span></div>` +
+      (bad.length ? `<h3>Teot</h3><ul class="list teot">${bad.map(r => `<li>${esc(r.d)}</li>`).join('')}</ul>` : '<p class="note">Jatkakaa samaan malliin.</p>') +
+      `<p class="note"><span class="lbl Näkemys">Näkemys</span>Testi on muistilista, ei tutkimuksen mittari. Vastauksia ei tallenneta.</p>`;
+  }
+  $('rajaCard').innerHTML = `<h2>Rajatesti</h2><p class="lead">Kuusi väitettä. Vastatkaa yhdessä tai kumpikin erikseen.</p>
+    ${RAJA.map((r, i) => `<div class="rq"><p>${esc(r.q)}</p><div class="seg" role="group" aria-label="${esc(r.q)}">${[['Kyllä', 2], ['Osittain', 1], ['Ei', 0]].map(([t, v]) => `<button type="button" data-rt="${i}" data-rv="${v}" aria-pressed="${raja[i] === v}">${t}</button>`).join('')}</div></div>`).join('')}
+    ${res}${raja.some(v => v !== null) ? '<div class="row"><button class="btn ghost" type="button" id="rajaReset">Tyhjennä vastaukset</button></div>' : ''}`;
+}
+
 /* ---------- Välilehdet ---------- */
 function setTab(t, focus) {
   tab = t;
   document.querySelectorAll('nav [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
-  ['vaihe', 'kunto', 'saannot'].forEach(x => { $('p-' + x).hidden = x !== t; });
+  ['vaihe', 'kunto', 'saannot', 'anoppi'].forEach(x => { $('p-' + x).hidden = x !== t; });
   if (t === 'kunto') renderKunto();
   if (focus) window.scrollTo(0, 0);
 }
@@ -710,6 +814,8 @@ document.addEventListener('click', e => {
   if (b.dataset.ph != null) { const i = +b.dataset.ph; const yrs = yearsTogether(); view = (S.y != null && phaseOf(yrs) === i) ? null : i; renderPhase(); return; }
   if (b.id === 'backMine') { view = null; renderPhase(); return; }
   if (b.id === 'factBtn') { nextFact(); return; }
+  if (b.dataset.rt != null) { raja[+b.dataset.rt] = +b.dataset.rv; renderRaja(); return; }
+  if (b.id === 'rajaReset') { raja = RAJA.map(() => null); renderRaja(); return; }
   if (b.id === 'carPrev') { goSlide(slideIx - 1); return; }
   if (b.id === 'carNext') { goSlide(slideIx + 1); return; }
   if (b.dataset.sit) {
@@ -761,12 +867,13 @@ document.addEventListener('change', e => { if (e.target.tagName === 'SELECT' && 
 $('ver').textContent = APP_VERSION;
 renderRules();
 renderSlides();
+renderAnoppi();
 renderPhase();
 const H = window.claude && window.claude.hot;
 if (H) {
   try {
-    H.snapshot(() => ({tab, quiz}));
-    H.ready(d => { if (d && d.quiz) quiz = d.quiz; if (d && d.tab) setTab(d.tab); });
+    H.snapshot(() => ({tab, quiz, raja}));
+    H.ready(d => { if (d && d.quiz) quiz = d.quiz; if (d && Array.isArray(d.raja) && d.raja.length === RAJA.length) { raja = d.raja; renderRaja(); } if (d && d.tab) setTab(d.tab); });
   } catch (e) {}
 }
 
