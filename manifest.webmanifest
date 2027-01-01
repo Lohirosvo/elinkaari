@@ -1,0 +1,17 @@
+{
+  "name": "Suhteen elinkaari",
+  "short_name": "Elinkaari",
+  "description": "Missä mennään, kuntoarvio ja pelisäännöt pitkään parisuhteeseen.",
+  "lang": "fi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f3b47",
+  "theme_color": "#0f3b47",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/elinkaari.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}

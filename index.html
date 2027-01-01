@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suhteen elinkaari</title>
+<meta name="claude:search" content="Suomenkielinen parisuhdesovellus, joka näyttää suhteen elinkaaren vaiheen, kuukausittaisen kuntoarvion ja tutkimukseen perustuvat pelisäännöt. Pari valitsee, milloin heistä tuli pari, ja saa vaiheen tyypilliset karikot ja teot. Tumma järvensininen kaari, jossa korallinvärinen olette tässä -piste. Muistuttaa parisuhdeopasta tai huolto-ohjelmaa.">
+<meta name="theme-color" content="#0f3b47">
+<meta name="description" content="Suhteen elinkaari: missä mennään, kuntoarvio ja pelisäännöt pitkään parisuhteeseen.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{--bg:#fff;--ink:#14262b;--mut:#56686d;--card:#f1f5f5;--line:#d6e0e1;--band:#0f3b47;--bandk:#fff;--acc:#d2472c;--acck:#fff;--ok:#2f7d4f;--warn:#8f5e00;--bad:#c0392b;--pk:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1c21;--ink:#e6eeee;--mut:#9db0b3;--card:#12292f;--line:#24434b;--band:#0d323c;--acc:#ff7a5c;--acck:#1a0d09;--ok:#5cc08a;--warn:#e8b23c;--bad:#ff7466;--pk:#0b1c21;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0b1c21;--ink:#e6eeee;--mut:#9db0b3;--card:#12292f;--line:#24434b;--band:#0d323c;--acc:#ff7a5c;--acck:#1a0d09;--ok:#5cc08a;--warn:#e8b23c;--bad:#ff7466;--pk:#0b1c21;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:var(--bandk)}
+header .wrap{padding-top:18px;padding-bottom:12px}
+header h1{font-size:32px;font-weight:800;letter-spacing:-.01em}
+header p{margin:2px 0 0;opacity:.8}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:0 16px 10px;max-width:680px;margin:0 auto}
+.navband{position:sticky;top:0;z-index:5;background:var(--band)}
+nav button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--bandk);opacity:.75;font-weight:600;font-size:14px;white-space:nowrap;padding:0 4px}
+nav button[aria-selected=true]{background:var(--bandk);color:var(--band);opacity:1}
+.sysbar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--acc);color:var(--acck);font-weight:600}
+.sysbar button{border:0;border-radius:8px;padding:8px 14px;background:var(--acck);color:var(--acc);min-height:40px}
+</style>
+<header>
+  <div class="wrap">
+    <h1>Suhteen elinkaari</h1>
+    <p>Tavallinen pari, tavoite pysyä yhdessä</p>
+  </div>
+</header>
+<div id="upd" class="sysbar" hidden><span>Uusi versio on valmis.</span><button id="updBtn" type="button">Päivitä</button></div>
+<div class="navband">
+  <nav role="tablist" aria-label="Näkymät">
+    <button role="tab" id="t-vaihe" aria-selected="true" data-tab="vaihe">Missä mennään</button>
+    <button role="tab" id="t-kunto" aria-selected="false" data-tab="kunto">Kuntoarvio</button>
+    <button role="tab" id="t-saannot" aria-selected="false" data-tab="saannot">Pelisäännöt</button>
+  </nav>
+</div>
+
+<style>
+.hero{background:var(--band);color:var(--bandk);padding:6px 0 18px}
+.arc{display:block;width:100%;max-width:460px;margin:0 auto;height:auto}
+.arc text{fill:var(--bandk)}
+.hero .now{text-align:center;margin-top:-6px}
+.hero .now b{display:block;font-size:34px;line-height:1.05;font-weight:800}
+.hero .now span{opacity:.85}
+.chips6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:14px}
+.chips6 button{min-height:44px;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:transparent;color:var(--bandk);font-size:13px;font-weight:600;padding:0 2px}
+.chips6 button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acck)}
+.chips6 button.mine{box-shadow:inset 0 -3px 0 var(--bandk)}
+.back{display:block;margin:10px auto 0;border:0;background:transparent;color:var(--bandk);text-decoration:underline;min-height:40px}
+</style>
+<main>
+<section id="p-vaihe" role="tabpanel" aria-labelledby="t-vaihe">
+  <div class="hero">
+    <div class="wrap">
+      <svg id="arc" class="arc" viewBox="0 0 440 228" role="img" aria-label="Suhteen elinkaari kuutena vaiheena"></svg>
+      <div class="now" id="now"></div>
+      <div class="chips6" id="phaseChips" aria-label="Selaa vaiheita"></div>
+      <button class="back" id="backMine" type="button" hidden>Palaa omaan vaiheeseen</button>
+    </div>
+  </div>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.card h2{font-size:22px;margin-bottom:8px}
+.card h3{font-size:17px;margin:14px 0 6px}
+.lead{font-size:17px;margin:0}
+.today{background:var(--acc);color:var(--acck);border:0}
+.today small{display:block;font-weight:700;opacity:.9;margin-bottom:4px}
+.today p{margin:0;font-size:18px;font-weight:600}
+ul.list{margin:0;padding:0;list-style:none}
+ul.list li{padding:9px 0 9px 28px;border-top:1px solid var(--line);position:relative}
+ul.list li:first-child{border-top:0}
+ul.list li::before{content:"";position:absolute;left:4px;top:15px;width:12px;height:12px;border-radius:50%}
+ul.kari li::before{background:var(--bad)}
+ul.teot li::before{background:var(--ok)}
+ul.list li i{display:block;font-style:normal;color:var(--mut);font-size:14px}
+details{margin-top:12px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--mut)}
+.src{margin:0;padding:0;list-style:none;font-size:14px;color:var(--mut)}
+.src li{margin:6px 0}
+.lbl{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin-right:6px;border:1px solid currentColor}
+.lbl.Tuettu{color:var(--ok)}.lbl.Osittain{color:var(--warn)}.lbl.Näkemys{color:var(--mut)}
+.note{font-size:14px;color:var(--mut);margin:8px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border:0;border-radius:12px;background:var(--acc);color:var(--acck);font-weight:700;font-size:16px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+label.f{display:block;font-weight:600;margin:12px 0 6px}
+select{font:inherit;font-size:16px;min-height:48px;width:100%;max-width:220px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);font-size:15px}
+.chips button[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+.remind{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.remind p{margin:0;font-weight:600}
+</style>
+  <div class="wrap">
+    <div class="card" id="setup" hidden>
+      <h2>Aloitetaan</h2>
+      <p class="lead">Kaksi valintaa, ja sovellus näyttää, missä vaiheessa olette.</p>
+      <label class="f" for="year">Minä vuonna teistä tuli pari?</label>
+      <select id="year"></select>
+      <label class="f" id="sitLbl">Koskeeko teitä nyt jokin näistä? Valitse kaikki sopivat.</label>
+      <div class="chips" id="sitChips" aria-labelledby="sitLbl"></div>
+      <div class="row"><button class="btn" id="saveSetup" type="button">Näytä vaihe</button></div>
+      <p class="note">Tiedot tallentuvat vain tähän puhelimeen.</p>
+    </div>
+
+    <div id="phaseView">
+      <div class="card today" id="todayCard"><small>Tämän päivän teko</small><p id="todayTxt"></p></div>
+      <div class="card remind" id="remind" hidden><p id="remindTxt"></p><button class="btn ghost" type="button" data-goto="kunto">Kuntoarvioon</button></div>
+      <div class="card" id="phaseCard"></div>
+      <div class="card" id="sitCard" hidden></div>
+      <details class="card" id="editBox">
+        <summary>Muuta vuotta tai tilannetta</summary>
+        <div id="editHost"></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<style>
+.q{padding:14px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.q p{margin:0 0 8px;font-weight:600}
+.q .area{display:block;font-size:13px;color:var(--mut);font-weight:700}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.scale button{min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:18px}
+.scale button[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:4px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.res div{padding:8px 0;border-top:1px solid var(--line)}
+.res div:nth-child(2n){padding-left:12px}
+.pill{display:inline-block;border-radius:20px;padding:4px 12px;font-size:14px;font-weight:700;color:var(--pk)}
+.pill.ok{background:var(--ok)}.pill.warn{background:var(--warn)}.pill.bad{background:var(--bad)}
+.big{font-size:28px;font-weight:800;margin:4px 0 0}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.hist li:first-child{border-top:0}
+.dots{display:flex;gap:5px}
+.dots span{width:14px;height:14px;border-radius:50%}
+.dots .ok{background:var(--ok)}.dots .warn{background:var(--warn)}.dots .bad{background:var(--bad)}
+.pass{text-align:center;padding:30px 16px}
+.pass h2{font-size:28px}
+</style>
+<section id="p-kunto" role="tabpanel" aria-labelledby="t-kunto" hidden>
+  <div class="wrap" id="kuntoHost"></div>
+</section>
+
+<style>
+.legend{display:grid;gap:6px;font-size:14px;color:var(--mut)}
+.rule h3{font-size:19px;margin:0 0 6px}
+.rule p{margin:0}
+.rule details{margin-top:6px}
+.rule summary{min-height:40px;font-size:14px}
+.rule .src{margin-top:2px}
+</style>
+<section id="p-saannot" role="tabpanel" aria-labelledby="t-saannot" hidden>
+  <div class="wrap">
+    <div class="card">
+      <h2>Pelisäännöt</h2>
+      <p class="lead">Tutkimuksiin perustuvat säännöt yhdellä sivulla. Merkintä kertoo, kuinka vahva näyttö on.</p>
+      <div class="legend" style="margin-top:10px">
+        <div><span class="lbl Tuettu">Tuettu</span>useita tutkimuksia tai laaja aineisto</div>
+        <div><span class="lbl Osittain">Osittain</span>tutkimusnäyttöä, mutta rajattua tai yhden tutkimusryhmän</div>
+        <div><span class="lbl Näkemys">Näkemys</span>käytännön neuvo, ei omaa tutkimusta</div>
+      </div>
+    </div>
+    <div id="rules"></div>
+  </div>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);margin-top:24px;padding:18px 0 40px;font-size:14px;color:var(--mut)}
+footer p{margin:6px 0}
+footer a{color:var(--ink);font-weight:700}
+footer .btn{min-height:44px;font-size:14px}
+</style>
+<footer>
+  <div class="wrap">
+    <p><b>Elinkaari ei ole terapiaa.</b> Se on tietoon perustuva muistilista. Tiedot pysyvät vain tässä puhelimessa.</p>
+    <p>Väkivalta tai sen uhka suhteessa: <a href="tel:080005005">Nollalinja 080 005 005</a>, maksuton ja auki ympäri vuorokauden.</p>
+    <p>Parisuhteen pulmiin: seurakuntien perheasiain neuvottelukeskukset (usein maksuton, kirkon jäsenyyttä ei aina vaadita) ja hyvinvointialueen perhepalvelut.</p>
+    <div class="row"><button class="btn ghost" id="wipe" type="button">Tyhjennä kaikki tiedot</button></div>
+    <p>Versio <span id="ver"></span></p>
+  </div>
+</footer>
+
+<script>
+{
+const APP_VERSION = '2027.01.01-1'; /* päivitä samalla sw.js:n VERSION */
+
+/* ---------- Sisältö ---------- */
+const PH = [
+  {y:'0–1 v', n:'Huuma', lo:0, hi:1,
+   t:'Kaikki tuntuu helpolta ja toisen viat näyttävät pieniltä. Huuma laantuu ajallaan, ja sen tilalle rakennetaan luottamus ja yhteiset tavat.',
+   k:['Isot päätökset tehdään huuman vallassa, kuten yhteen muutto tai laina, ilman kunnon keskustelua.','Oletetaan, että toinen ajattelee rahasta, lapsista ja asumisesta samoin.','Omat kaverit ja harrastukset jäävät kokonaan.'],
+   d:['Puhukaa ääneen kolme isoa asiaa: raha, lapset ja missä haluatte asua.','Päättäkää yhteen muutosta yhdessä, älkää vain ajautuko siihen.','Pitäkää kumpikin myös omat kaverit.'],
+   s:[['Tuettu','Lucas ym. 2003: avioliiton tuoma onnellisuuden nousu palasi keskimäärin lähtötasolle noin kahdessa vuodessa.'],['Osittain','Tennov 1979: huuman kesto vaihteli haastatteluissa tyypillisesti muutamasta kuukaudesta muutamaan vuoteen.'],['Osittain','Stanley, Rhoades & Markman 2006: ajautumalla tehdyt sitoutumisratkaisut kantoivat huonommin kuin ääneen tehdyt.']]},
+  {y:'1–3 v', n:'Arki paljastuu', lo:1, hi:3,
+   t:'Huuma laantuu ja erot tulevat esiin: siisteys, raha, suku ja vuorokausirytmi. Ensimmäiset toistuvat riidat syntyvät usein nyt.',
+   k:['Huuman laantuminen tulkitaan niin, että rakkaus loppui.','Kotityöt jakautuvat vinosti, eikä siitä puhuta.','Samasta asiasta riidellään yhä uudelleen, ja tavoitteena on voittaa.'],
+   d:['Sopikaa kotitöistä ääneen, vaikka listana jääkaapin oveen.','Opetelkaa yksi riidan sääntö: aloita pehmeästi, ilman sanoja ”sinä aina”.','Pitäkää joka viikko yksi yhteinen juttu, joka ei ole kotityötä.'],
+   s:[['Tuettu','Lucas ym. 2003: alun onnellisuuden nousu tasaantui noin kahdessa vuodessa. Tasaantuminen on tavallista, ei merkki väärästä valinnasta.'],['Osittain','Gottman 1999: noin kaksi kolmasosaa parien ongelmista oli pysyviä eroja, joiden kanssa opitaan elämään.']]},
+  {y:'3–7 v', n:'Rakentajat', lo:3, hi:7,
+   t:'Talo, lapset ja työ vievät ajan, ja puhe menee helposti aikatauluihin. Tyytyväisyys laskee tässä vaiheessa useimmilla, myös lapsettomilla pareilla.',
+   k:['Teistä tulee työkavereita, jotka puhuvat vain logistiikkaa.','Ensimmäisen lapsen jälkeen tyytyväisyys laskee noin 90 %:lla pareista.','Univelka tekee pienistä asioista isoja.'],
+   d:['Puhukaa joka päivä kymmenen minuuttia jostain muusta kuin aikatauluista.','Vuorotelkaa vapaailtoja, niin kumpikin saa levätä.','Lähtekää kerran kuussa kahdestaan kodin ulkopuolelle.'],
+   s:[['Tuettu','Doss ym. 2009: noin 90 % pareista koki tyytyväisyyden laskun ensimmäisen lapsen jälkeen.'],['Tuettu','Mitnick ym. 2009 (meta-analyysi): tyytyväisyys laski ajan myötä myös lapsettomilla pareilla.']]},
+  {y:'7–15 v', n:'Ruuhkavuodet', lo:7, hi:15,
+   t:'Tyytyväisyys on tutkimuksissa tyypillisesti matalimmillaan noin kymmenen vuoden kohdalla. Se on tavallista, ja sen jälkeen käyrä kääntyy useimmilla ylöspäin.',
+   k:['Korjausvelka: lykätyt keskustelut kasautuvat.','Kaikki on tuttua, eikä mitään uutta tehdä yhdessä.','Ylenkatse: piikit ja vitsit toisen kustannuksella.'],
+   d:['Tehkää jotain uutta yhdessä: uusi paikka, laji tai reissu.','Ottakaa yksi lykätty asia puheeksi rauhallisena hetkenä.','Kiittäkää ääneen arjen teoista.'],
+   s:[['Tuettu','Bühler ym. 2021 (meta-analyysi): tyytyväisyys laski noin kymmenen vuoden kohdalle ja nousi sen jälkeen.'],['Tuettu','Aron ym. 2000: uudet ja vähän jännittävät yhteiset kokemukset nostivat tyytyväisyyttä kokeissa.'],['Osittain','Gottman & Levenson 2000: myöhemmin eronneilla ongelma oli lämmön puute, ei niinkään kovat riidat.']]},
+  {y:'15–25 v', n:'Pesä tyhjenee', lo:15, hi:25,
+   t:'Lapset kasvavat ja lähtevät. Monilla tyytyväisyys nousee, kun aikaa jää taas toisille. Osa huomaa, että yhteistä on jäänyt vähän.',
+   k:['Lasten lähdettyä ei ole enää yhteistä puheenaihetta.','Lämpö on hiljaa hiipunut, vaikka riitoja ei ole.','Kumpikin elää omaa elämäänsä saman katon alla.'],
+   d:['Keksikää yhteinen projekti tai harrastus.','Kysykää toisiltanne, mistä haaveilette nyt.','Kosketusta ja hellyyttä myös arkena, ei vain erikoishetkinä.'],
+   s:[['Osittain','Gorchoff ym. 2008: tyytyväisyys nousi, kun lapset muuttivat pois. Tutkimus koski naisia.'],['Tuettu','Bühler ym. 2021: tyytyväisyys nousi keskimäärin kymmenen vuoden notkon jälkeen.'],['Osittain','Gottman & Levenson 2000: pitkissä liitoissa eroa ennusti lämmön puute.']]},
+  {y:'25+ v', n:'Toinen kevät', lo:25, hi:40,
+   t:'Pitkä yhteinen historia kantaa. Eläke, terveys ja lastenlapset tuovat uudet säännöt, ja läheisyys voi syventyä.',
+   k:['Eläke muuttaa arjen: yhtäkkiä yhdessä koko päivän.','Terveyshuolet ja toisen hoitaminen muuttavat roolit.','Tottumus ilman lämpöä.'],
+   d:['Sopikaa ennen eläkettä, miten päivät ja kotityöt jaetaan.','Pitäkää kummallakin omat menot.','Sanokaa ääneen, mitä toinen teille merkitsee.'],
+   s:[['Osittain','Moen ym. 2001: eläkkeelle siirtyminen lisäsi ristiriitoja hetkellisesti, etenkin kun toinen jäi eläkkeelle ja toinen jatkoi töissä.'],['Osittain','Acevedo ym. 2012: osalla pitkään naimisissa olleista voimakas romanttinen rakkaus näkyi yhä aivokuvissa. Otos oli pieni.']]}
+];
+
+const SIT = [
+  {id:'lapset', n:'Pieniä lapsia', k:'Univelka ja kahdenkeskisen ajan katoaminen.', d:'Vuorotelkaa vapaita: kumpikin saa viikossa yhden oman levon illan.', s:['Tuettu','Doss ym. 2009: tyytyväisyys laski ensimmäisen lapsen jälkeen noin 90 %:lla pareista.']},
+  {id:'teinit', n:'Teinejä kotona', k:'Kasvatuserimielisyydet riitautuvat nuoren kuullen.', d:'Sopikaa säännöistä kahden kesken ennen kuin puhutte nuorelle.', s:['Näkemys','Perhetyön yleinen neuvo: vanhemmat sopivat ensin keskenään.']},
+  {id:'uusi', n:'Uusperhe', k:'Lojaalisuus jakautuu omien lasten ja puolison välille.', d:'Alussa oma vanhempi hoitaa rajat, ja uusi puoliso rakentaa suhdetta lapseen rauhassa.', s:['Näkemys','Uusperhetyön yleinen suositus.']},
+  {id:'vuoro', n:'Vuorotyö', k:'Eri rytmit vievät yhteisen ajan ja unen.', d:'Käykää vuorolista läpi yhdessä ja lukitkaa yhteiset vapaat etukäteen.', s:['Osittain','Presser 2000; Kalil ym. 2010: kiinteä yötyö liittyi suurempaan eroriskiin. Ilta- ja viikonlopputyössä yhteyttä ei näkynyt samalla tavalla.']},
+  {id:'raha', n:'Rahahuolia', k:'Rahariidat venyvät pitkiksi ja kiivaiksi.', d:'Pitäkää kerran kuussa rauhallinen raha-ilta: tulot, menot ja yksi yhteinen tavoite.', s:['Osittain','Dew, Britt & Huston 2012 (4 574 paria): rahaerimielisyydet ennustivat eroa vahvimmin muista riidanaiheista. Tulotaso ei selittänyt tätä.']},
+  {id:'elake', n:'Eläke lähellä', k:'Päivän rytmi ja roolit ovat sopimatta.', d:'Sopikaa etukäteen, mitä kumpikin tekee arkipäivisin ja mitkä menot ovat omia.', s:['Osittain','Moen ym. 2001: ristiriidat lisääntyivät siirtymän aikana, etenkin kun toinen jäi eläkkeelle ja toinen jatkoi töissä.']}
+];
+
+const AREAS = [
+  {n:'Lämpö', q:'Tunnen, että puoliso on minun puolellani.', d:'Kääntykää kohti: kun toinen sanoo jotain ohimennen, vastaa ja kysy lisää. Tavoite kolme kertaa päivässä.'},
+  {n:'Puhe', q:'Pystymme puhumaan hankalista asioista ilman, että se karkaa käsistä.', d:'Aloittakaa hankala asia pehmeästi: ”Minua vaivaa… toivoisin…”, ei ”Sinä aina…”. Jos kierrokset nousevat, pitäkää 20 minuutin tauko ja palatkaa asiaan.'},
+  {n:'Arki', q:'Kotityöt ja vastuut jakautuvat reilusti.', d:'Kirjoittakaa kotityöt listaksi ja jakakaa ne uudelleen. Tarkistakaa tilanne kuukauden päästä.'},
+  {n:'Yhteinen aika', q:'Olemme viime aikoina tehneet jotain mukavaa yhdessä.', d:'Varatkaa tälle viikolle ilta kahdestaan ja tehkää jotain, mitä ette ole ennen tehneet.'},
+  {n:'Läheisyys', q:'Kosketusta ja hellyyttä on tarpeeksi.', d:'Kosketusta joka päivä: halaus, käsi kädessä tai hieronta, ilman että siitä pitää seurata mitään.'}
+];
+
+const RULES = [
+  {t:'Käänny kohti', x:'Kun toinen sanoo jotain ohimennen, vaikka ”katso tuota lintua”, vastaa ja kysy lisää. Pienet vastaukset kantavat suhdetta.', l:'Osittain', s:'Gottman ym.: vastanaineista kuuden vuoden päästä yhä yhdessä olleet olivat vastanneet toisen yrityksiin noin 86 % ajasta, eronneet noin 33 %.'},
+  {t:'Iloitse toisen hyvistä uutisista', x:'Kun toinen kertoo onnistumisesta, innostu ja kysy lisää. Se vahvistaa suhdetta ainakin yhtä paljon kuin tuki vaikeina hetkinä.', l:'Tuettu', s:'Gable ym. 2004 ja 2006: innostunut vastaus hyviin uutisiin ennusti suhteen laatua, jopa vahvemmin kuin tuki huonoissa uutisissa.'},
+  {t:'Kaikkea ei tarvitse ratkaista', x:'Suurin osa toistuvista riidoista johtuu pysyvistä eroista. Tavoite on puhua niistä hyvässä hengessä, ei voittaa.', l:'Osittain', s:'Gottman 1999: noin 69 % parien ongelmista oli pysyviä.'},
+  {t:'Aloita pehmeästi', x:'Moiti tekoa, älä ihmistä. ”Sinä aina” ja ”sinä et koskaan” kannattaa jättää pois.', l:'Osittain', s:'Carrère & Gottman 1999: riitakeskustelun kolme ensimmäistä minuuttia ennustivat eroa.'},
+  {t:'Tauko, kun kierrokset nousevat', x:'Kun sydän hakkaa ja ääni nousee, kuunteleminen ei onnistu. Pitäkää vähintään 20 minuutin tauko ja palatkaa sitten asiaan.', l:'Osittain', s:'Gottman: tunnekuohu heikentää kuuntelemista. Suositus on vähintään 20 minuutin tauko.'},
+  {t:'Ei ylenkatsetta', x:'Silmien pyörittely, ivailu ja halveksunta ovat vahvin yksittäinen erosta varoittava merkki.', l:'Osittain', s:'Gottman 1994: ylenkatse ennusti eroa vahvimmin niin sanotuista neljästä ratsumiehestä.'},
+  {t:'Lämpö painaa enemmän kuin riidattomuus', x:'Moni pitkä liitto ei kaadu riitoihin vaan siihen, että hyvä loppuu. Pieniä hellyydenosoituksia joka päivä.', l:'Osittain', s:'Gottman & Levenson 2000 (14 vuoden seuranta): myöhäisiä eroja ennusti myönteisten tunteiden puute.'},
+  {t:'Tehkää uutta yhdessä', x:'Uudet ja vähän jännittävät kokemukset yhdessä nostavat tyytyväisyyttä enemmän kuin tuttu mukava rutiini.', l:'Tuettu', s:'Aron ym. 2000: uutta ja jännittävää yhdessä tehneet parit olivat sen jälkeen tyytyväisempiä kuin tuttua tehneet.'},
+  {t:'Päättäkää, älkää ajautuko', x:'Yhteen muutto, talo ja lapset: puhukaa ja päättäkää ääneen.', l:'Osittain', s:'Stanley, Rhoades & Markman 2006: ajautumalla tehdyt ratkaisut kantoivat huonommin kuin ääneen tehdyt.'},
+  {t:'Raha puheeksi rauhassa', x:'Rahasta riitely ennustaa eroa vahvemmin kuin muut tavalliset riidanaiheet. Sopikaa säännöt ääneen ja rauhallisena hetkenä.', l:'Osittain', s:'Dew, Britt & Huston 2012 (4 574 paria): rahaerimielisyydet olivat vahvin eroa ennustava riidanaihe sekä miehillä että naisilla.'},
+  {t:'Läheisyys kuuluu arkeen', x:'Kosketus ja seksi pitävät yhteyttä. Hyvinvointi kasvoi seksin myötä noin kerran viikossa asti, ja sitä useammin lisähyötyä ei enää näkynyt.', l:'Tuettu', s:'Muise, Schimmack & Impett 2016, kolme tutkimusta ja yli 30 000 vastaajaa.'},
+  {t:'Notkahdus on normaali', x:'Tyytyväisyys laskee useimmilla noin kymmeneen vuoteen asti ja nousee sitten. Notko ei tarkoita, että valinta oli väärä.', l:'Tuettu', s:'Bühler ym. 2021, meta-analyysi pitkittäistutkimuksista.'}
+];
+
+const DAILY = [
+  'Kysy tänään: mikä oli päiväsi paras hetki?',
+  'Halaa tänään kunnolla, ei vain ohimennen.',
+  'Kiitä yhdestä arjen teosta ääneen.',
+  'Pitäkää puhelimet pois yhteisen ruoan ajan.',
+  'Kun toinen kertoo hyvän uutisen, kysy lisää ja iloitse.',
+  'Lähetä päivällä viesti, joka ei koske kauppalistaa.',
+  'Tee toisen tavallinen kotityö yllätyksenä.',
+  'Kerro yksi asia, josta pidät toisessa.'
+];
+
+/* ---------- Tila ---------- */
+const KEY = 'elinkaari-v1';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S = {y:null, s:[], h:[]};
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
+if (!Array.isArray(S.s)) S.s = [];
+if (!Array.isArray(S.h)) S.h = [];
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+const now = new Date();
+const THIS_YEAR = now.getFullYear();
+const pad = n => String(n).padStart(2, '0');
+const isoDay = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const fiDate = iso => { const [y, m, d] = iso.split('-').map(Number); return d + '.' + m + '.' + y; };
+const daysSince = iso => { const [y, m, d] = iso.split('-').map(Number); return Math.round((new Date(THIS_YEAR, now.getMonth(), now.getDate()) - new Date(y, m - 1, d)) / 864e5); };
+
+const yearsTogether = () => S.y == null ? null : Math.max(0, THIS_YEAR - S.y);
+const phaseOf = yrs => { for (let i = PH.length - 1; i >= 0; i--) if (yrs >= PH[i].lo) return i; return 0; };
+let tab = 'vaihe';
+let view = null; /* selattava vaihe, null = oma */
+let quiz = null;
+
+/* ---------- Kaari ---------- */
+function drawArc(mine, shown, yrs) {
+  const cx = 220, cy = 205, r = 150, gap = 2.2, seg = 180 / PH.length;
+  const pt = (deg, rr) => [cx + rr * Math.cos(Math.PI * deg / 180), cy - rr * Math.sin(Math.PI * deg / 180)];
+  let h = '';
+  PH.forEach((p, i) => {
+    const a0 = 180 - i * seg - gap / 2, a1 = 180 - (i + 1) * seg + gap / 2;
+    const [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r);
+    const past = mine != null && i < mine, cur = i === shown;
+    const col = cur ? 'var(--acc)' : 'var(--bandk)';
+    const op = cur ? 1 : past ? .75 : .28;
+    h += `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" fill="none" stroke-width="22" style="stroke:${col};stroke-opacity:${op}"/>`;
+    const mid = 180 - (i + .5) * seg, side = Math.abs(mid - 90) > 40;
+    const [lx, ly] = pt(mid, r + (side ? 18 : 26));
+    const anc = !side ? 'middle' : mid > 90 ? 'end' : 'start';
+    h += `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="${anc}" font-size="13" font-weight="${cur ? 800 : 600}" opacity="${cur ? 1 : .8}">${esc(p.y)}</text>`;
+  });
+  if (mine != null && yrs != null) {
+    const p = PH[mine], f = Math.min(1, (yrs - p.lo) / (p.hi - p.lo));
+    const [dx, dy] = pt(180 - (mine + f) * seg, r);
+    h += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="13" stroke-width="4" style="fill:var(--band);stroke:var(--bandk)"/>`;
+    h += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="5" style="fill:var(--bandk)"/>`;
+  }
+  $('arc').innerHTML = h;
+}
+
+/* ---------- Missä mennään ---------- */
+function dayIndex() { return Math.floor(new Date(THIS_YEAR, now.getMonth(), now.getDate()).getTime() / 864e5); }
+
+function renderPhase() {
+  const yrs = yearsTogether();
+  const setup = S.y == null;
+  $('setup').hidden = !setup;
+  $('phaseView').hidden = setup;
+  const mine = setup ? null : phaseOf(yrs);
+  const shown = view != null ? view : (mine != null ? mine : 0);
+  drawArc(mine, shown, yrs);
+  const p = PH[shown];
+  $('now').innerHTML = `<b>${esc(p.n)}</b><span>${view != null && view !== mine ? 'Selaat vaihetta ' + esc(p.y) : setup ? 'Valitse alta, milloin teistä tuli pari' : 'Olette olleet yhdessä ' + yrs + ' v'}</span>`;
+  $('phaseChips').innerHTML = PH.map((q, i) => `<button type="button" data-ph="${i}" aria-pressed="${i === shown}" class="${i === mine ? 'mine' : ''}" aria-label="Vaihe ${esc(q.y)}, ${esc(q.n)}">${esc(q.y.replace(' v', ''))}</button>`).join('');
+  $('backMine').hidden = !(view != null && mine != null && view !== mine);
+  if (setup) { renderSetup($('setup')); return; }
+
+  const sits = SIT.filter(s => S.s.includes(s.id));
+  const pool = DAILY.concat(PH[mine].d, sits.map(s => s.d));
+  $('todayTxt').textContent = pool[dayIndex() % pool.length];
+  $('todayCard').hidden = view != null && view !== mine;
+
+  const last = S.h[S.h.length - 1];
+  const gap = last ? daysSince(last.d) : null;
+  $('remind').hidden = !(gap == null || gap >= 28);
+  $('remindTxt').textContent = gap == null ? 'Tehkää ensimmäinen kuntoarvio. Se vie viisi minuuttia.' : 'Edellisestä kuntoarviosta on ' + gap + ' päivää.';
+
+  $('phaseCard').innerHTML = `
+    <h2>${esc(p.n)} <small style="font-size:16px;color:var(--mut);font-weight:600">${esc(p.y)}</small></h2>
+    <p class="lead">${esc(p.t)}</p>
+    <h3>Karikot</h3><ul class="list kari">${p.k.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    <h3>Teot</h3><ul class="list teot">${p.d.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    <details><summary>Mihin tämä perustuu</summary><ul class="src">${p.s.map(([l, x]) => `<li><span class="lbl ${l}">${l}</span>${esc(x)}</li>`).join('')}</ul></details>`;
+
+  const sc = $('sitCard');
+  sc.hidden = !sits.length;
+  sc.innerHTML = sits.length ? `<h2>Teidän tilanteenne</h2>
+    <h3>Karikot</h3><ul class="list kari">${sits.map(s => `<li>${esc(s.k)}<i>${esc(s.n)}</i></li>`).join('')}</ul>
+    <h3>Teot</h3><ul class="list teot">${sits.map(s => `<li>${esc(s.d)}<i>${esc(s.n)}</i></li>`).join('')}</ul>
+    <details><summary>Mihin tämä perustuu</summary><ul class="src">${sits.map(s => `<li><span class="lbl ${s.s[0]}">${s.s[0]}</span>${esc(s.n)}: ${esc(s.s[1])}</li>`).join('')}</ul></details>` : '';
+  if (!$('editHost').firstChild) renderSetup($('editHost'), true);
+}
+
+let draft = null;
+function renderSetup(host, edit) {
+  if (!draft) draft = {y: S.y != null ? S.y : THIS_YEAR - 5, s: S.s.slice()};
+  const years = [];
+  for (let y = THIS_YEAR; y >= THIS_YEAR - 70; y--) years.push(y);
+  const body = `
+    <label class="f" for="${edit ? 'yearE' : 'year'}">Minä vuonna teistä tuli pari?</label>
+    <select id="${edit ? 'yearE' : 'year'}">${years.map(y => `<option value="${y}"${y === draft.y ? ' selected' : ''}>${y}</option>`).join('')}</select>
+    <label class="f">Koskeeko teitä nyt jokin näistä?</label>
+    <div class="chips">${SIT.map(s => `<button type="button" data-sit="${s.id}" aria-pressed="${draft.s.includes(s.id)}">${esc(s.n)}</button>`).join('')}</div>
+    <div class="row"><button class="btn" type="button" data-save="1">${edit ? 'Tallenna' : 'Näytä vaihe'}</button></div>`;
+  if (edit) { host.innerHTML = body; return; }
+  host.innerHTML = `<h2>Aloitetaan</h2><p class="lead">Kaksi valintaa, ja sovellus näyttää, missä vaiheessa olette.</p>${body}<p class="note">Tiedot tallentuvat vain tähän puhelimeen.</p>`;
+}
+
+/* ---------- Kuntoarvio ---------- */
+const status = v => v >= 4 ? ['ok', 'Kunnossa'] : v === 3 ? ['warn', 'Huollettavaa'] : ['bad', 'Korjattavaa'];
+const other = w => w === 'Mies' ? 'Nainen' : 'Mies';
+
+function renderKunto() {
+  const host = $('kuntoHost');
+  if (!quiz) {
+    const last = S.h[S.h.length - 1];
+    let h = `<div class="card"><h2>Kuntoarvio</h2><p class="lead">Viisi kysymystä kerran kuussa. Kumpikin vastaa vuorollaan samalla puhelimella.</p>
+      <p class="note">Yksittäisiä vastauksia ei näytetä eikä tallenneta. Tuloksessa jokaisesta aiheesta näkyy heikompi vastaus, koska suhde on yhtä vahva kuin heikompi kokemus.</p>
+      <div class="row"><button class="btn" type="button" data-q="start">Aloita kuntoarvio</button></div></div>`;
+    if (last) h += resultCard(last, false);
+    if (S.h.length) h += `<div class="card"><h2>Aiemmat</h2><ul class="hist">${S.h.slice().reverse().map(e => {
+      const w = Math.min(...e.a);
+      return `<li><span>${fiDate(e.d)}</span><span class="dots" aria-hidden="true">${e.a.map(v => `<span class="${status(v)[0]}"></span>`).join('')}</span><span>${status(w)[1]}</span></li>`;
+    }).join('')}</ul><p class="note">Pallot: ${AREAS.map(a => esc(a.n)).join(', ')}.</p></div>`;
+    host.innerHTML = h;
+    return;
+  }
+  if (quiz.step === 'who') {
+    host.innerHTML = `<div class="card pass"><h2>Kumpi vastaa ensin?</h2><p>Toinen ei katso vastauksia.</p>
+      <div class="row" style="justify-content:center"><button class="btn" type="button" data-q="first" data-w="Mies">Mies</button><button class="btn" type="button" data-q="first" data-w="Nainen">Nainen</button></div>
+      <div class="row" style="justify-content:center"><button class="btn ghost" type="button" data-q="cancel">Peruuta</button></div></div>`;
+    return;
+  }
+  if (quiz.step === 'ans') {
+    const cur = quiz.cur, done = cur.every(v => v > 0);
+    host.innerHTML = `<div class="card"><h2>${esc(quiz.who)} vastaa</h2><p class="note">1 = ei pidä lainkaan paikkaansa, 5 = pitää täysin.</p>
+      ${AREAS.map((a, i) => `<div class="q"><p><span class="area">${esc(a.n)}</span>${esc(a.q)}</p>
+        <div class="scale" role="group" aria-label="${esc(a.n)}">${[1,2,3,4,5].map(v => `<button type="button" data-a="${i}" data-v="${v}" aria-pressed="${cur[i] === v}">${v}</button>`).join('')}</div>
+        <div class="ends"><span>Ei lainkaan</span><span>Täysin</span></div></div>`).join('')}
+      <div class="row"><button class="btn" type="button" data-q="done" ${done ? '' : 'disabled'}>Valmis</button><button class="btn ghost" type="button" data-q="cancel">Peruuta</button></div></div>`;
+    return;
+  }
+  if (quiz.step === 'pass') {
+    const o = other(quiz.first);
+    host.innerHTML = `<div class="card pass"><h2>Anna puhelin: ${o === 'Mies' ? 'miehelle' : 'naiselle'}</h2><p>Edelliset vastaukset on piilotettu.</p>
+      <div class="row" style="justify-content:center"><button class="btn" type="button" data-q="second">${o} vastaa</button></div>
+      <div class="row" style="justify-content:center"><button class="btn ghost" type="button" data-q="skip">${o} ei vastaa nyt</button></div></div>`;
+    return;
+  }
+  if (quiz.step === 'res') {
+    host.innerHTML = resultCard(quiz.entry, true) + `<div class="row"><button class="btn" type="button" data-q="close">Sulje</button></div>`;
+  }
+}
+
+function resultCard(e, fresh) {
+  const worst = Math.min(...e.a);
+  const wi = e.a.indexOf(worst);
+  const [cls, txt] = status(worst);
+  const help = e.a.some(v => v <= 2);
+  return `<div class="card"><h2>${fresh ? 'Tulos' : 'Viimeisin arvio'} <small style="font-size:15px;color:var(--mut);font-weight:600">${fiDate(e.d)}</small></h2>
+    <p class="big">${txt}</p>
+    ${e.n < 2 ? '<p class="note">Vain toinen vastasi.</p>' : ''}
+    <div class="res" style="margin-top:10px">${AREAS.map((a, i) => { const [c, t] = status(e.a[i]); return `<div>${esc(a.n)}</div><div><span class="pill ${c}">${t}</span></div>`; }).join('')}</div>
+    <h3>${worst >= 4 ? 'Pitäkää yllä' : 'Kuukauden teko'}: ${esc(AREAS[wi].n)}</h3>
+    <p style="margin:0">${esc(AREAS[wi].d)}</p>
+    ${help ? '<p class="note" style="margin-top:12px">Jos sama asia pysyy punaisena kuukaudesta toiseen, ulkopuolinen apu toimii. Seurakuntien perheasiain neuvottelukeskukset auttavat pareja usein maksutta, eikä kirkon jäsenyyttä aina vaadita. Myös hyvinvointialueen perhepalvelut auttavat.</p>' : ''}
+  </div>`;
+}
+
+function finishQuiz() {
+  const a = AREAS.map((_, i) => Math.min(...quiz.answers.map(x => x[i])));
+  const entry = {d: isoDay(new Date()), a, n: quiz.answers.length};
+  const todayIdx = S.h.findIndex(x => x.d === entry.d);
+  if (todayIdx >= 0) S.h[todayIdx] = entry; else S.h.push(entry);
+  S.h = S.h.slice(-24);
+  save();
+  quiz = {step: 'res', entry};
+}
+
+/* ---------- Pelisäännöt ---------- */
+function renderRules() {
+  $('rules').innerHTML = RULES.map(r => `<div class="card rule"><h3>${esc(r.t)}</h3><p>${esc(r.x)}</p>
+    <details><summary><span class="lbl ${r.l}">${r.l}</span>Mihin tämä perustuu</summary><ul class="src"><li>${esc(r.s)}</li></ul></details></div>`).join('');
+}
+
+/* ---------- Välilehdet ---------- */
+function setTab(t, focus) {
+  tab = t;
+  document.querySelectorAll('nav [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+  ['vaihe', 'kunto', 'saannot'].forEach(x => { $('p-' + x).hidden = x !== t; });
+  if (t === 'kunto') renderKunto();
+  if (focus) window.scrollTo(0, 0);
+}
+
+/* ---------- Tapahtumat ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.tab) { setTab(b.dataset.tab, true); return; }
+  if (b.dataset.goto) { setTab(b.dataset.goto, true); return; }
+  if (b.dataset.ph != null) { const i = +b.dataset.ph; const yrs = yearsTogether(); view = (S.y != null && phaseOf(yrs) === i) ? null : i; renderPhase(); return; }
+  if (b.id === 'backMine') { view = null; renderPhase(); return; }
+  if (b.dataset.sit) {
+    const id = b.dataset.sit, on = draft.s.includes(id);
+    draft.s = on ? draft.s.filter(x => x !== id) : draft.s.concat(id);
+    b.setAttribute('aria-pressed', String(!on));
+    return;
+  }
+  if (b.dataset.save) {
+    const sel = $('yearE') && !$('phaseView').hidden ? $('yearE') : $('year');
+    if (sel) draft.y = +sel.value;
+    S.y = draft.y; S.s = draft.s.slice(); save();
+    draft = null; view = null;
+    $('editHost').innerHTML = ''; $('editBox').open = false;
+    renderPhase(); window.scrollTo(0, 0);
+    return;
+  }
+  if (b.dataset.q) {
+    const q = b.dataset.q;
+    if (q === 'start') quiz = {step: 'who', answers: []};
+    else if (q === 'cancel' || q === 'close') quiz = null;
+    else if (q === 'first') { quiz.first = b.dataset.w; quiz.who = b.dataset.w; quiz.cur = [0,0,0,0,0]; quiz.step = 'ans'; }
+    else if (q === 'done') { quiz.answers.push(quiz.cur); quiz.cur = null; quiz.step = quiz.answers.length === 1 ? 'pass' : 'x'; if (quiz.step === 'x') finishQuiz(); }
+    else if (q === 'second') { quiz.who = other(quiz.first); quiz.cur = [0,0,0,0,0]; quiz.step = 'ans'; }
+    else if (q === 'skip') finishQuiz();
+    renderKunto(); window.scrollTo(0, 0);
+    if (!quiz || quiz.step === 'res') renderPhase();
+    return;
+  }
+  if (b.dataset.a != null) {
+    quiz.cur[+b.dataset.a] = +b.dataset.v;
+    b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    const done = document.querySelector('[data-q=done]');
+    if (done) done.disabled = !quiz.cur.every(v => v > 0);
+    return;
+  }
+  if (b.id === 'wipe') {
+    if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = 'Vahvista: poista kaikki tiedot'; setTimeout(() => { if (b.dataset.arm) { delete b.dataset.arm; b.textContent = 'Tyhjennä kaikki tiedot'; } }, 5000); return; }
+    try { localStorage.removeItem(KEY); } catch (err) {}
+    S = {y: null, s: [], h: []}; draft = null; view = null; quiz = null;
+    delete b.dataset.arm; b.textContent = 'Tiedot tyhjennetty';
+    $('editHost').innerHTML = '';
+    renderPhase(); renderKunto(); setTab('vaihe', true);
+  }
+});
+document.addEventListener('change', e => { if (e.target.tagName === 'SELECT' && draft) draft.y = +e.target.value; });
+
+/* ---------- Käynnistys ---------- */
+$('ver').textContent = APP_VERSION;
+renderRules();
+renderPhase();
+const H = window.claude && window.claude.hot;
+if (H) {
+  try {
+    H.snapshot(() => ({tab, quiz}));
+    H.ready(d => { if (d && d.quiz) quiz = d.quiz; if (d && d.tab) setTab(d.tab); });
+  } catch (e) {}
+}
+
+/* ---------- Offline ja päivitys ---------- */
+const h = location.hostname;
+if ('serviceWorker' in navigator && (h.endsWith('github.io') || h === 'localhost' || h === '127.0.0.1')) {
+  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
+    if (reg.active) reg.active.postMessage('elinkaari-version?');
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener('message', ev => {
+    if (ev.data && ev.data.type === 'elinkaari-version' && ev.data.version !== APP_VERSION) $('upd').hidden = false;
+  });
+  $('updBtn').addEventListener('click', () => location.reload());
+}
+}
+</script>
+</body>
+</html>
