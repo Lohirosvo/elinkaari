@@ -433,12 +433,23 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding:18px 0 40px;font
 footer p{margin:6px 0}
 footer a{color:var(--ink);font-weight:700}
 footer .btn{min-height:44px;font-size:14px}
+footer .card{color:var(--ink)}
+footer textarea{display:block;width:100%;font:15px/1.4 ui-monospace,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);word-break:break-all}
 </style>
 <footer>
   <div class="wrap">
     <p><b>Elinkaari ei ole terapiaa.</b> Se on tietoon perustuva muistilista. Tiedot pysyvät vain tässä puhelimessa.</p>
     <p>Väkivalta tai sen uhka suhteessa: <a href="tel:080005005">Nollalinja 080 005 005</a>, maksuton ja auki ympäri vuorokauden.</p>
     <p>Parisuhteen pulmiin: seurakuntien perheasiain neuvottelukeskukset (usein maksuton, kirkon jäsenyyttä ei aina vaadita) ja hyvinvointialueen perhepalvelut.</p>
+    <details class="card" id="bkBox">
+      <summary>Varmuuskopio</summary>
+      <p class="note">Tiedot ovat vain tässä puhelimessa, ja ne katoavat, jos selaimen tiedot tyhjennetään tai puhelin vaihtuu. Kopioi koodi ja tallenna se esimerkiksi viestinä itsellesi. Uudessa puhelimessa liitä koodi kenttään ja paina Palauta.</p>
+      <div class="row"><button class="btn" id="bkCopy" type="button">Kopioi varmuuskopio</button></div>
+      <label class="f" for="bkText">Varmuuskopiokoodi</label>
+      <textarea id="bkText" rows="3" autocomplete="off" spellcheck="false" placeholder="ELINKAARI1:..."></textarea>
+      <div class="row"><button class="btn ghost" id="bkRestore" type="button">Palauta tiedot koodista</button></div>
+      <p class="note" id="bkMsg" role="status"></p>
+    </details>
     <div class="row"><button class="btn ghost" id="wipe" type="button">Tyhjennä kaikki tiedot</button></div>
     <p>Versio <span id="ver"></span></p>
   </div>
@@ -446,7 +457,7 @@ footer .btn{min-height:44px;font-size:14px}
 
 <script>
 {
-const APP_VERSION = '2027.01.01-5'; /* päivitä samalla sw.js:n VERSION */
+const APP_VERSION = '2027.01.01-6'; /* päivitä samalla sw.js:n VERSION */
 
 /* ---------- Sisältö ---------- */
 const PH = [
@@ -1191,6 +1202,52 @@ function vidScene0() {
 }
 document.addEventListener('pointermove', e => { if (tab === 'satiiri') { const c = $('coverSvg'); lookAt(c, e.clientX, e.clientY); } }, {passive: true});
 
+/* ---------- Varmuuskopio ---------- */
+const BK = 'ELINKAARI1:';
+function cleanState(o) {
+  if (!o || typeof o !== 'object') return null;
+  let y = null;
+  if (o.y != null) { if (!Number.isInteger(o.y) || o.y < THIS_YEAR - 80 || o.y > THIS_YEAR) return null; y = o.y; }
+  const s = Array.isArray(o.s) ? o.s.filter(id => SIT.some(x => x.id === id)) : [];
+  const h = Array.isArray(o.h) ? o.h.filter(e => e && typeof e.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.d) && Array.isArray(e.a) && e.a.length === AREAS.length && e.a.every(v => Number.isInteger(v) && v >= 1 && v <= 5) && (e.n === 1 || e.n === 2)).map(e => ({d: e.d, a: e.a.slice(), n: e.n})).slice(-24) : [];
+  return {y, s: [...new Set(s)], h, f: []};
+}
+function bkEncode() {
+  const bytes = new TextEncoder().encode(JSON.stringify({y: S.y, s: S.s, h: S.h}));
+  let bin = ''; bytes.forEach(b => { bin += String.fromCharCode(b); });
+  return BK + btoa(bin);
+}
+function bkDecode(txt) {
+  const t = String(txt || '').replace(/\s+/g, '');
+  if (!t.startsWith(BK)) return null;
+  try {
+    const bin = atob(t.slice(BK.length)), bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    return cleanState(JSON.parse(new TextDecoder().decode(bytes)));
+  } catch (e) { return null; }
+}
+function bkMsg(t) { $('bkMsg').textContent = t; }
+function bkCopy() {
+  const code = bkEncode(), ta = $('bkText');
+  ta.value = code;
+  const manual = () => { ta.focus(); ta.select(); bkMsg('Kopiointi ei onnistunut. Koodi on kentässä valittuna: kopioi se itse.'); };
+  try { navigator.clipboard.writeText(code).then(() => bkMsg('Koodi kopioitu. Tallenna se talteen, esimerkiksi viestinä itsellesi.'), manual); } catch (e) { manual(); }
+}
+function bkRestore(b) {
+  const st = bkDecode($('bkText').value);
+  if (!st) { bkMsg('Koodi ei kelpaa. Tarkista, että liitit koko koodin alusta ELINKAARI1: loppuun asti.'); return; }
+  if (!b.dataset.arm) {
+    b.dataset.arm = '1'; b.textContent = 'Vahvista: korvaa nykyiset tiedot';
+    bkMsg(`Koodissa: ${st.y != null ? 'pari vuodesta ' + st.y : 'ei aloitusvuotta'}, ${st.h.length} kuntoarviota. Nykyiset tiedot korvautuvat.`);
+    setTimeout(() => { if (b.dataset.arm) { delete b.dataset.arm; b.textContent = 'Palauta tiedot koodista'; } }, 8000);
+    return;
+  }
+  delete b.dataset.arm; b.textContent = 'Palauta tiedot koodista';
+  S = st; save(); draft = null; view = null; quiz = null;
+  $('editHost').innerHTML = '';
+  renderPhase(); renderKunto();
+  bkMsg(`Tiedot palautettu: ${st.h.length} kuntoarviota.`);
+}
+
 /* ---------- Välilehdet ---------- */
 function setTab(t, focus) {
   tab = t;
@@ -1210,6 +1267,8 @@ document.addEventListener('click', e => {
   if (b.dataset.ph != null) { const i = +b.dataset.ph; const yrs = yearsTogether(); view = (S.y != null && phaseOf(yrs) === i) ? null : i; renderPhase(); return; }
   if (b.id === 'backMine') { view = null; renderPhase(); return; }
   if (b.id === 'factBtn') { nextFact(); return; }
+  if (b.id === 'bkCopy') { bkCopy(); return; }
+  if (b.id === 'bkRestore') { bkRestore(b); return; }
   if (b.dataset.snd) { SND[b.dataset.snd](); return; }
   if (b.id === 'vidPlay') { vidPlay(); return; }
   if (b.id === 'foldBtn') { const f = $('fold'), on = !f.classList.contains('on'); f.classList.toggle('on', on); b.textContent = on ? 'AVAA' : 'TAITA!'; SND.whistle(); if (on) setTimeout(SND.rimshot, 1000); return; }
@@ -1285,8 +1344,12 @@ if ('serviceWorker' in navigator && (h.endsWith('github.io') || h === 'localhost
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
     if (reg.active) reg.active.postMessage('elinkaari-version?');
   }).catch(() => {});
+  /* Banneri vain, jos puhelimessa näkyvä sivu on vanhempi kuin uusin tallennettu versio.
+     Heti julkaisun jälkeen vanha palvelutyöntekijä ehtii vastata vanhalla versiolla, vaikka sivu on jo uusi: se ei ole syy bannerille. */
+  const vnum = v => String(v).split(/[.-]/).map(Number);
+  const vcmp = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
   navigator.serviceWorker.addEventListener('message', ev => {
-    if (ev.data && ev.data.type === 'elinkaari-version' && ev.data.version !== APP_VERSION) $('upd').hidden = false;
+    if (ev.data && ev.data.type === 'elinkaari-version' && ev.data.version) $('upd').hidden = !(vcmp(ev.data.version, APP_VERSION) > 0);
   });
   $('updBtn').addEventListener('click', () => location.reload());
 }
