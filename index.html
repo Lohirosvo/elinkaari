@@ -50,9 +50,9 @@ nav button[aria-selected=true]{background:var(--bandk);color:var(--band);opacity
   <nav role="tablist" aria-label="Näkymät">
     <button role="tab" id="t-vaihe" aria-selected="true" data-tab="vaihe">Vaihe</button>
     <button role="tab" id="t-kunto" aria-selected="false" data-tab="kunto">Kunto</button>
-    <button role="tab" id="t-saannot" aria-selected="false" data-tab="saannot">Säännöt</button>
+    <button role="tab" id="t-saannot" aria-selected="false" data-tab="saannot">Tieto</button>
     <button role="tab" id="t-anoppi" aria-selected="false" data-tab="anoppi">Anoppi</button>
-    <button role="tab" id="t-satiiri" aria-selected="false" data-tab="satiiri">Satiiri</button>
+    <button role="tab" id="t-satiiri" aria-selected="false" data-tab="satiiri">KAARI!</button>
   </nav>
 </div>
 
@@ -158,17 +158,6 @@ select{font:inherit;font-size:16px;min-height:48px;width:100%;max-width:220px;pa
 
     <div id="phaseView">
       <div class="card today" id="todayCard"><small>Tämän päivän teko</small><p id="todayTxt"></p></div>
-      <div class="card fact" id="factCard" aria-live="polite">
-        <h2>Tiesitkö? <span class="cnt" id="factCnt"></span></h2>
-        <div id="factBody" hidden><p class="lead" id="factTxt"></p><p class="note" id="factSrc"></p></div>
-        <p class="note" id="factHint">Sovellus arpoo tutkimuksiin ja tilastoihin perustuvan faktan. Sama ei toistu ennen kuin kaikki on käyty läpi.</p>
-        <div class="row"><button class="btn" id="factBtn" type="button">Kerro jokin fakta</button></div>
-      </div>
-      <section class="kuv" aria-label="Kuvina">
-        <div class="hd"><h2>Kuvina</h2><span id="kuvCnt"></span></div>
-        <div class="car" id="car" tabindex="0" aria-roledescription="karuselli" aria-label="Faktat kuvina, pyyhkäise sivulle"></div>
-        <div class="carnav"><button type="button" id="carPrev" aria-label="Edellinen kuva">‹</button><div class="dots2" id="carDots" aria-hidden="true"></div><button type="button" id="carNext" aria-label="Seuraava kuva">›</button></div>
-      </section>
       <div class="card remind" id="remind" hidden><p id="remindTxt"></p><button class="btn ghost" type="button" data-goto="kunto">Kuntoarvioon</button></div>
       <div class="card" id="phaseCard"></div>
       <div class="card" id="sitCard" hidden></div>
@@ -210,6 +199,7 @@ select{font:inherit;font-size:16px;min-height:48px;width:100%;max-width:220px;pa
 
 <style>
 .legend{display:grid;gap:6px;font-size:14px;color:var(--mut)}
+.sec{font-size:24px;margin:26px 0 4px}
 .rule h3{font-size:19px;margin:0 0 6px}
 .rule p{margin:0}
 .rule details{margin-top:6px}
@@ -219,8 +209,8 @@ select{font:inherit;font-size:16px;min-height:48px;width:100%;max-width:220px;pa
 <section id="p-saannot" role="tabpanel" aria-labelledby="t-saannot" hidden>
   <div class="wrap">
     <div class="card">
-      <h2>Pelisäännöt</h2>
-      <p class="lead">Tutkimuksiin perustuvat säännöt yhdellä sivulla. Merkintä kertoo, kuinka vahva näyttö on.</p>
+      <h2>Tieto</h2>
+      <p class="lead">Tutkittua tietoa pitkästä parisuhteesta: faktat, kuvat ja pelisäännöt. Merkintä kertoo, kuinka vahva näyttö on.</p>
       <div class="legend" style="margin-top:10px">
         <div><span class="lbl Tuettu">Tuettu</span>useita tutkimuksia tai laaja aineisto</div>
         <div><span class="lbl Osittain">Osittain</span>tutkimusnäyttöä, mutta rajattua tai yhden tutkimusryhmän</div>
@@ -228,6 +218,18 @@ select{font:inherit;font-size:16px;min-height:48px;width:100%;max-width:220px;pa
         <div><span class="lbl Tilasto">Tilasto</span>Tilastokeskuksen virallinen tilasto</div>
       </div>
     </div>
+      <div class="card fact" id="factCard" aria-live="polite">
+        <h2>Tiesitkö? <span class="cnt" id="factCnt"></span></h2>
+        <div id="factBody" hidden><p class="lead" id="factTxt"></p><p class="note" id="factSrc"></p></div>
+        <p class="note" id="factHint">Sovellus arpoo tutkimuksiin ja tilastoihin perustuvan faktan. Sama ei toistu ennen kuin kaikki on käyty läpi.</p>
+        <div class="row"><button class="btn" id="factBtn" type="button">Kerro jokin fakta</button></div>
+      </div>
+      <section class="kuv" aria-label="Kuvina">
+        <div class="hd"><h2>Kuvina</h2><span id="kuvCnt"></span></div>
+        <div class="car" id="car" tabindex="0" aria-roledescription="karuselli" aria-label="Faktat kuvina, pyyhkäise sivulle"></div>
+        <div class="carnav"><button type="button" id="carPrev" aria-label="Edellinen kuva">‹</button><div class="dots2" id="carDots" aria-hidden="true"></div><button type="button" id="carNext" aria-label="Seuraava kuva">›</button></div>
+      </section>
+    <h2 class="sec">Pelisäännöt</h2>
     <div id="rules"></div>
   </div>
 </section>
@@ -342,6 +344,20 @@ select{font:inherit;font-size:16px;min-height:48px;width:100%;max-width:220px;pa
 .mlinks a{font-weight:800;font-size:17px}
 .mlinks span{display:block;font-size:14px;color:#444}
 .mfoot{font-size:13px;color:#444;text-align:center;margin-top:18px}
+.magnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
+.magnav .pbtn{min-width:54px;padding:0;font-size:30px}
+.magnav .pbtn:disabled{opacity:.35}
+#magCnt{font:800 26px/1 Bangers,Impact,"Arial Black",sans-serif;font-synthesis:none;letter-spacing:.04em}
+.magcar{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;transition:height .3s}
+.magcar::-webkit-scrollbar{display:none}
+.magcar:focus-visible{outline:3px solid #e0262b;outline-offset:2px}
+.pg{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;padding:0 10px 4px}
+.pg .box{margin:16px 0 14px}
+.magdots{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:2px 0 6px}
+.magdots span{width:10px;height:10px;border-radius:50%;border:2px solid #141414;background:#fff}
+.magdots span.on{background:#e0262b}
+.sounds .sbg{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sounds .sbg button{min-height:54px;font-size:16px;box-shadow:3px 3px 0 #141414}
 </style>
 <section id="p-satiiri" role="tabpanel" aria-labelledby="t-satiiri" hidden>
  <div class="mag">
@@ -353,76 +369,87 @@ select{font:inherit;font-size:16px;min-height:48px;width:100%;max-width:220px;pa
        <text x="10" y="104" textLength="246" lengthAdjust="spacingAndGlyphs" font-size="112" fill="#e0262b" stroke="#141414" stroke-width="3.5" paint-order="stroke">KAARI!</text></g></svg></h2>
      <div class="sub"><span>Suhteen hölmöin lehti</span><span>N:o 1/2027</span><span>Hinta: yksi tiskivuoro</span></div>
    </div>
-   <div class="strip">SATIIRIA! Kaikki tämän sivun tilastot on keksitty. Oikeat luvut ovat muilla välilehdillä.</div>
-
-   <div class="box cover tr">
-     <h3>Maskotti puhuu! <small>Sohva on nähnyt kaiken</small></h3>
-     <svg id="coverSvg" viewBox="0 0 320 210" role="img" aria-label="Lehden maskotti, silmäpäinen sohva, jolla on puhekupla"></svg>
-     <p class="note" style="color:#444">Liikuta sormea kuvan päällä. Sohva seuraa katseellaan.</p>
+   <div class="magnav"><button class="pbtn" type="button" id="magPrev" aria-label="Edellinen sivu">‹</button><span id="magCnt">SIVU 1/9</span><button class="pbtn" type="button" id="magNext" aria-label="Seuraava sivu">›</button></div>
+   <div class="magcar" id="magCar" tabindex="0" aria-roledescription="lehti" aria-label="KAARI!-lehden sivut, pyyhkäise sivulle">
+    <div class="pg">
+     <div class="box cover tr">
+       <h3>Maskotti puhuu! <small>Sohva on nähnyt kaiken</small></h3>
+       <svg id="coverSvg" viewBox="0 0 320 210" role="img" aria-label="Lehden maskotti, silmäpäinen sohva, jolla on puhekupla"></svg>
+       <p class="note" style="color:#444">Liikuta sormea kuvan päällä: sohva seuraa katseellaan. Pyyhkäise sivua vasemmalle, niin lehti aukeaa.</p>
+     </div>
+    </div>
+    <div class="pg">
+     <div class="box tr">
+       <h3>Video: Sohvan elinkaari <small>30 vuotta, 17 sekuntia</small></h3>
+       <svg id="vidSvg" viewBox="0 0 320 220" role="img" aria-label="Animaatio: sohva ja pariskunta 30 vuoden aikana"></svg>
+       <p class="vcap" id="vidCap">Paina play. Äänet päälle!</p>
+       <div class="vrow"><button class="pbtn" type="button" id="vidPlay">▶ PLAY</button><div class="vbar"><i id="vidBar"></i></div></div>
+     </div>
+    </div>
+    <div class="pg">
+     <div class="box tl">
+       <h3>Taittokuva <small>MAD-lehden klassikkotempun tapaan</small></h3>
+       <p style="font-weight:800">Mikä pitää parin yhdessä 50 vuotta? Taita kuva, niin näet vastauksen.</p>
+       <div class="fold" id="fold">
+         <div class="fa"><svg class="fw" viewBox="0 0 100 30" role="img" aria-label="YHTEISET"><text x="97" y="25" text-anchor="end" textLength="90" lengthAdjust="spacingAndGlyphs" font-size="26">YHTEISET</text></svg><svg id="foldA" viewBox="0 0 100 120" aria-hidden="true"></svg></div>
+         <div class="fb"><div class="ftxt">unelmat, arvot ja yhteiset tähtihetket, eivät missään nimessä mitkään</div><svg id="foldB" viewBox="0 0 200 120" aria-hidden="true"></svg></div>
+         <div class="fc"><svg class="fw" viewBox="0 0 100 30" role="img" aria-label="LAINAT"><text x="4" y="25" textLength="70" lengthAdjust="spacingAndGlyphs" font-size="26">LAINAT</text></svg><svg id="foldC" viewBox="100 0 100 120" aria-hidden="true"></svg></div>
+       </div>
+       <div class="row"><button class="pbtn" type="button" id="foldBtn">TAITA!</button></div>
+     </div>
+    </div>
+    <div class="pg">
+     <div class="box tr">
+       <h3>Hölmöt kysymykset <small>ja piikikkäät vastaukset</small></h3>
+       <p>Valitse kysymys. Vastaus arvotaan, ja rumpali hoitaa loput.</p>
+       <div class="qlist" id="qList"></div>
+     </div>
+    </div>
+    <div class="pg">
+     <div class="box tl">
+       <h3>Sarjakuva: Termostaattisota</h3>
+       <div class="cmx" id="comic"></div>
+       <p style="font-weight:800;margin-top:10px">Kompromissi: kumpikaan ei ole tyytyväinen. Suhde toimii!</p>
+     </div>
+    </div>
+    <div class="pg">
+     <div class="box tr">
+       <h3>Mainoksia <small>täysin oikeita tuotteita*</small></h3>
+       <div class="ads" id="ads"></div>
+       <p style="font-size:13px;color:#444;margin-top:10px">*Tuotteita ei ole olemassa. Valitettavasti.</p>
+     </div>
+    </div>
+    <div class="pg">
+     <div class="box tl">
+       <h3>Kaari-instituutti tutki <small>(ei tutkinut)</small></h3>
+       <div id="fakes"></div>
+     </div>
+    </div>
+    <div class="pg">
+     <div class="box true tr">
+       <h3>Uskomatonta mutta totta!</h3>
+       <svg id="vooSvg" viewBox="0 0 320 150" role="img" aria-label="Voodoo-nukke, jossa on neuloja"></svg>
+       <p style="font-weight:800;font-size:18px">Nälkäiset puolisot pistivät enemmän neuloja puolisoaan esittävään voodoo-nukkeen.</p>
+       <p>107 avioparia mittasi verensokerinsa joka ilta 21 päivän ajan. Illalla sai pistää nukkeen 0–51 neulaa sen mukaan, kuinka vihainen oli puolisolle. Mitä matalampi verensokeri, sitä enemmän neuloja. Noin 70 % illoista nukkeen ei pistetty ainuttakaan.</p>
+       <p style="font-weight:800">Opetus: syökää ennen kuin riitelette.</p>
+       <p style="font-size:14px"><span class="lbl Osittain">Osittain</span>Bushman ym. 2014, PNAS. Kaikki toistotutkimukset eivät löytäneet samaa.</p>
+     </div>
+    </div>
+    <div class="pg">
+     <div class="box tl">
+       <h3>Lisää hulluutta <small>linkit avautuvat selaimeen</small></h3>
+       <ul class="mlinks" id="mLinks"></ul>
+     </div>
+    </div>
    </div>
-
-   <div class="box tl">
-     <h3>Äänipöytä <small>paina, älä säästele</small></h3>
+   <div class="magdots" id="magDots" aria-hidden="true"></div>
+   <div class="box sounds">
+     <h3>Äänipöytä <small>toimii joka sivulla</small></h3>
      <div class="sbg" id="soundBoard"></div>
      <p style="font-size:13px;color:#444;margin-top:10px">Äänet syntyvät puhelimessa. Jos et kuule mitään, tarkista äänenvoimakkuus ja äänetön tila.</p>
    </div>
 
-   <div class="box tr">
-     <h3>Video: Sohvan elinkaari <small>30 vuotta, 17 sekuntia</small></h3>
-     <svg id="vidSvg" viewBox="0 0 320 220" role="img" aria-label="Animaatio: sohva ja pariskunta 30 vuoden aikana"></svg>
-     <p class="vcap" id="vidCap">Paina play. Äänet päälle!</p>
-     <div class="vrow"><button class="pbtn" type="button" id="vidPlay">▶ PLAY</button><div class="vbar"><i id="vidBar"></i></div></div>
-   </div>
-
-   <div class="box tl">
-     <h3>Taittokuva <small>MAD-lehden klassikkotempun tapaan</small></h3>
-     <p style="font-weight:800">Mikä pitää parin yhdessä 50 vuotta? Taita kuva, niin näet vastauksen.</p>
-     <div class="fold" id="fold">
-       <div class="fa"><svg class="fw" viewBox="0 0 100 30" role="img" aria-label="YHTEISET"><text x="97" y="25" text-anchor="end" textLength="90" lengthAdjust="spacingAndGlyphs" font-size="26">YHTEISET</text></svg><svg id="foldA" viewBox="0 0 100 120" aria-hidden="true"></svg></div>
-       <div class="fb"><div class="ftxt">unelmat, arvot ja yhteiset tähtihetket, eivät missään nimessä mitkään</div><svg id="foldB" viewBox="0 0 200 120" aria-hidden="true"></svg></div>
-       <div class="fc"><svg class="fw" viewBox="0 0 100 30" role="img" aria-label="LAINAT"><text x="4" y="25" textLength="70" lengthAdjust="spacingAndGlyphs" font-size="26">LAINAT</text></svg><svg id="foldC" viewBox="100 0 100 120" aria-hidden="true"></svg></div>
-     </div>
-     <div class="row"><button class="pbtn" type="button" id="foldBtn">TAITA!</button></div>
-   </div>
-
-   <div class="box tr">
-     <h3>Hölmöt kysymykset <small>ja piikikkäät vastaukset</small></h3>
-     <p>Valitse kysymys. Vastaus arvotaan, ja rumpali hoitaa loput.</p>
-     <div class="qlist" id="qList"></div>
-   </div>
-
-   <div class="box tl">
-     <h3>Sarjakuva: Termostaattisota</h3>
-     <div class="cmx" id="comic"></div>
-     <p style="font-weight:800;margin-top:10px">Kompromissi: kumpikaan ei ole tyytyväinen. Suhde toimii!</p>
-   </div>
-
-   <div class="box tr">
-     <h3>Mainoksia <small>täysin oikeita tuotteita*</small></h3>
-     <div class="ads" id="ads"></div>
-     <p style="font-size:13px;color:#444;margin-top:10px">*Ei ole. Mitään ei myydä, eikä mitään tilata.</p>
-   </div>
-
-   <div class="box tl">
-     <h3>Kaari-instituutti tutki <small>(ei tutkinut)</small></h3>
-     <div id="fakes"></div>
-   </div>
-
-   <div class="box true tr">
-     <h3>Uskomatonta mutta totta!</h3>
-     <svg id="vooSvg" viewBox="0 0 320 150" role="img" aria-label="Voodoo-nukke, jossa on neuloja"></svg>
-     <p style="font-weight:800;font-size:18px">Nälkäiset puolisot pistivät enemmän neuloja puolisoaan esittävään voodoo-nukkeen.</p>
-     <p>107 avioparia mittasi verensokerinsa joka ilta 21 päivän ajan. Illalla sai pistää nukkeen 0–51 neulaa sen mukaan, kuinka vihainen oli puolisolle. Mitä matalampi verensokeri, sitä enemmän neuloja. Noin 70 % illoista nukkeen ei pistetty ainuttakaan.</p>
-     <p style="font-weight:800">Opetus: syökää ennen kuin riitelette.</p>
-     <p style="font-size:14px"><span class="lbl Osittain">Osittain</span>Bushman ym. 2014, PNAS. Kaikki toistotutkimukset eivät löytäneet samaa.</p>
-   </div>
-
-   <div class="box tl">
-     <h3>Lisää hulluutta <small>linkit avautuvat selaimeen</small></h3>
-     <ul class="mlinks" id="mLinks"></ul>
-   </div>
-
-   <p class="mfoot">KAARI! on tämän sovelluksen satiirisivu. Se ei ole MAD-lehden julkaisu eikä liity siihen. Toimitus ei vastaa sohvalle jääneistä sipsinmuruista.</p>
+   <p class="mfoot">KAARI! on tämän sovelluksen satiirisivu. KEKSITTY-leimatut luvut ovat keksittyjä, oikeat löytyvät Tieto-välilehdeltä. Lehti ei liity MAD-lehteen. Toimitus ei vastaa sohvalle jääneistä sipsinmuruista.</p>
   </div>
  </div>
 </section>
@@ -457,7 +484,7 @@ footer textarea{display:block;width:100%;font:15px/1.4 ui-monospace,monospace;pa
 
 <script>
 {
-const APP_VERSION = '2027.01.01-6'; /* päivitä samalla sw.js:n VERSION */
+const APP_VERSION = '2027.01.01-7'; /* päivitä samalla sw.js:n VERSION */
 
 /* ---------- Sisältö ---------- */
 const PH = [
@@ -652,6 +679,7 @@ function renderPhase() {
   $('phaseCard').innerHTML = `
     <h2>${esc(p.n)} <small style="font-size:16px;color:var(--mut);font-weight:600">${esc(p.y)}</small></h2>
     <p class="lead">${esc(p.t)}</p>
+    <p class="note">Vaihe kertoo tyypillisen kulun, ei teidän suhteenne totuutta.</p>
     <h3>Karikot</h3><ul class="list kari">${p.k.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
     <h3>Teot</h3><ul class="list teot">${p.d.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
     <details><summary>Mihin tämä perustuu</summary><ul class="src">${p.s.map(([l, x]) => `<li><span class="lbl ${l}">${l}</span>${esc(x)}</li>`).join('')}</ul></details>`;
@@ -732,7 +760,8 @@ function resultCard(e, fresh) {
   const [cls, txt] = status(worst);
   const help = e.a.some(v => v <= 2);
   return `<div class="card"><h2>${fresh ? 'Tulos' : 'Viimeisin arvio'} <small style="font-size:15px;color:var(--mut);font-weight:600">${fiDate(e.d)}</small></h2>
-    <p class="big">${txt}</p>
+    <p class="big">${worst >= 4 ? 'Kaikki kunnossa' : 'Puheenaihe: ' + esc(AREAS[wi].n)}</p>
+    <p class="note">Kokonaisuus: ${txt}. Arvio on keskustelun avaus, ei mittaus.</p>
     ${e.n < 2 ? '<p class="note">Vain toinen vastasi.</p>' : ''}
     <div class="res" style="margin-top:10px">${AREAS.map((a, i) => { const [c, t] = status(e.a[i]); return `<div>${esc(a.n)}</div><div><span class="pill ${c}">${t}</span></div>`; }).join('')}</div>
     <h3>${worst >= 4 ? 'Pitäkää yllä' : 'Kuukauden teko'}: ${esc(AREAS[wi].n)}</h3>
@@ -1202,6 +1231,47 @@ function vidScene0() {
 }
 document.addEventListener('pointermove', e => { if (tab === 'satiiri') { const c = $('coverSvg'); lookAt(c, e.clientX, e.clientY); } }, {passive: true});
 
+/* ---------- KAARI!-lehden sivut ---------- */
+let magIx = 0;
+const magPages = () => [...$('magCar').children];
+function magFit() {
+  const p = magPages()[magIx];
+  if (p && p.offsetHeight) $('magCar').style.height = p.offsetHeight + 'px';
+}
+function magMark(i) {
+  if (vidT && !magPages()[i].contains($('vidSvg'))) vidStop(false);
+  magIx = i;
+  const n = magPages().length;
+  $('magCnt').textContent = 'SIVU ' + (i + 1) + '/' + n;
+  [...$('magDots').children].forEach((d, k) => d.classList.toggle('on', k === i));
+  $('magPrev').disabled = i === 0; $('magNext').disabled = i === n - 1;
+  magFit();
+}
+function magGo(i) {
+  const ps = magPages(); i = Math.max(0, Math.min(ps.length - 1, i));
+  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  magMark(i);
+  $('magCar').scrollTo({left: ps[i].offsetLeft, behavior: smooth ? 'smooth' : 'auto'});
+}
+function initMag() {
+  $('magDots').innerHTML = magPages().map(() => '<span></span>').join('');
+  let tick = 0;
+  $('magCar').addEventListener('scroll', () => {
+    if (tick) return;
+    tick = requestAnimationFrame(() => {
+      tick = 0; const car = $('magCar'); let best = 0, bd = Infinity;
+      magPages().forEach((el, k) => { const d = Math.abs(el.offsetLeft - car.scrollLeft); if (d < bd) { bd = d; best = k; } });
+      if (best !== magIx) magMark(best);
+    });
+  }, {passive: true});
+  $('magCar').addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); magGo(magIx + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); magGo(magIx - 1); }
+  });
+  if ('ResizeObserver' in window) { const magRO = new ResizeObserver(() => magFit()); magPages().forEach(p => magRO.observe(p)); }
+  magMark(0);
+}
+
 /* ---------- Varmuuskopio ---------- */
 const BK = 'ELINKAARI1:';
 function cleanState(o) {
@@ -1254,6 +1324,7 @@ function setTab(t, focus) {
   document.querySelectorAll('nav [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
   ['vaihe', 'kunto', 'saannot', 'anoppi', 'satiiri'].forEach(x => { $('p-' + x).hidden = x !== t; });
   if (t !== 'satiiri' && vidT) vidStop(false);
+  if (t === 'satiiri') requestAnimationFrame(magFit);
   if (t === 'kunto') renderKunto();
   if (focus) window.scrollTo(0, 0);
 }
@@ -1270,6 +1341,8 @@ document.addEventListener('click', e => {
   if (b.id === 'bkCopy') { bkCopy(); return; }
   if (b.id === 'bkRestore') { bkRestore(b); return; }
   if (b.dataset.snd) { SND[b.dataset.snd](); return; }
+  if (b.id === 'magPrev') { magGo(magIx - 1); return; }
+  if (b.id === 'magNext') { magGo(magIx + 1); return; }
   if (b.id === 'vidPlay') { vidPlay(); return; }
   if (b.id === 'foldBtn') { const f = $('fold'), on = !f.classList.contains('on'); f.classList.toggle('on', on); b.textContent = on ? 'AVAA' : 'TAITA!'; SND.whistle(); if (on) setTimeout(SND.rimshot, 1000); return; }
   if (b.dataset.qa != null) { const i = +b.dataset.qa; if (qaOpen === i) { qaOpen = -1; } else { qaOpen = i; const a = QA[i][1]; qaAns = a[Math.floor(Math.random() * a.length)]; SND.rimshot(); } drawQA(); const nb = document.querySelector(`[data-qa="${i}"]`); if (nb) nb.focus(); return; }
@@ -1329,6 +1402,7 @@ renderRules();
 renderSlides();
 renderAnoppi();
 renderSatiiri();
+initMag();
 renderPhase();
 const H = window.claude && window.claude.hot;
 if (H) {

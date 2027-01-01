@@ -3,7 +3,7 @@
      varalla viimeksi tallennettu versio, jos verkkoa ei ole.
    Lehden sarjakuvafontti (Google Fonts) tallennetaan välimuistiin, jotta se toimii ilman verkkoa.
    Päivitä VERSION samalla kun index.html:n APP_VERSION muuttuu. */
-const VERSION = '2027.01.01-6';
+const VERSION = '2027.01.01-7';
 const CACHE = 'elinkaari-' + VERSION;
 const CORE = [
   './',
