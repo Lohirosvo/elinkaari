@@ -2,7 +2,7 @@
    - Sovelluksen omat tiedostot: verkko ensin (ohittaa GitHub Pagesin 10 min välimuistin),
      varalla viimeksi tallennettu versio, jos verkkoa ei ole.
    Päivitä VERSION samalla kun index.html:n APP_VERSION muuttuu. */
-const VERSION = '2027.01.01-2';
+const VERSION = '2027.01.01-3';
 const CACHE = 'elinkaari-' + VERSION;
 const CORE = [
   './',

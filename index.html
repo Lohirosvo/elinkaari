@@ -114,6 +114,30 @@ select{font:inherit;font-size:16px;min-height:48px;width:100%;max-width:220px;pa
 .fact .show{animation:fin .35s ease-out}
 @keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .lbl.Tilasto{color:var(--ink)}
+.kuv{margin:14px 0}
+.kuv .hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.kuv .hd h2{font-size:20px}
+.kuv .hd span{font-size:14px;color:var(--mut);font-weight:600}
+.car{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;border-radius:16px}
+.car::-webkit-scrollbar{display:none}
+.car:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sl{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;background:var(--band);color:var(--bandk);border-radius:16px;padding:18px 16px 16px;display:flex;flex-direction:column}
+.sl h3{font-size:22px;line-height:1.15;margin:0 0 8px}
+.sl svg{display:block;width:100%;height:auto;margin:auto 0}
+.sl svg text{fill:var(--bandk);font-family:system-ui,-apple-system,Roboto,sans-serif;font-weight:600}
+.sl .a{fill:var(--acc)}.sl .w{fill:var(--bandk)}.sl .m{fill:var(--bandk);fill-opacity:.3}.sl .bg{fill:var(--band)}
+.sl .sa{stroke:var(--acc);fill:none}.sl .sw{stroke:var(--bandk);fill:none}.sl .sm{stroke:var(--bandk);stroke-opacity:.35;fill:none}
+.sl svg text.at{fill:var(--acc)}
+.sl p{margin:10px 0 0;font-size:16px}
+.sl .so{font-size:13px;opacity:.85;margin-top:8px}
+.sl .lbl{color:var(--bandk)}
+.sl .sch{font-size:12px;opacity:.7;margin-top:2px}
+.carnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.carnav button{min-width:48px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:20px;font-weight:700}
+.carnav button:disabled{opacity:.35;cursor:default}
+.dots2{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.dots2 span{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots2 span.on{background:var(--acc);width:20px;border-radius:4px}
 .remind{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .remind p{margin:0;font-weight:600}
 </style>
@@ -137,6 +161,11 @@ select{font:inherit;font-size:16px;min-height:48px;width:100%;max-width:220px;pa
         <p class="note" id="factHint">Sovellus arpoo tutkimuksiin ja tilastoihin perustuvan faktan. Sama ei toistu ennen kuin kaikki on käyty läpi.</p>
         <div class="row"><button class="btn" id="factBtn" type="button">Kerro jokin fakta</button></div>
       </div>
+      <section class="kuv" aria-label="Kuvina">
+        <div class="hd"><h2>Kuvina</h2><span id="kuvCnt"></span></div>
+        <div class="car" id="car" tabindex="0" aria-roledescription="karuselli" aria-label="Faktat kuvina, pyyhkäise sivulle"></div>
+        <div class="carnav"><button type="button" id="carPrev" aria-label="Edellinen kuva">‹</button><div class="dots2" id="carDots" aria-hidden="true"></div><button type="button" id="carNext" aria-label="Seuraava kuva">›</button></div>
+      </section>
       <div class="card remind" id="remind" hidden><p id="remindTxt"></p><button class="btn ghost" type="button" data-goto="kunto">Kuntoarvioon</button></div>
       <div class="card" id="phaseCard"></div>
       <div class="card" id="sitCard" hidden></div>
@@ -219,7 +248,7 @@ footer .btn{min-height:44px;font-size:14px}
 
 <script>
 {
-const APP_VERSION = '2027.01.01-2'; /* päivitä samalla sw.js:n VERSION */
+const APP_VERSION = '2027.01.01-3'; /* päivitä samalla sw.js:n VERSION */
 
 /* ---------- Sisältö ---------- */
 const PH = [
@@ -533,6 +562,130 @@ function nextFact() {
   $('factBtn').textContent = 'Kerro toinen';
 }
 
+/* ---------- Kuvina ---------- */
+const V = 'viewBox="0 0 320 200" role="img"';
+const tx = (x, y, t, o = '') => `<text x="${x}" y="${y}" ${o}>${t}</text>`;
+function donut(cx, cy, r, pct, big, small) {
+  const C = 2 * Math.PI * r, d = (C * pct / 100).toFixed(1);
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" class="sm" stroke-width="18"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" class="sa" stroke-width="18" stroke-dasharray="${d} ${C.toFixed(1)}" transform="rotate(-90 ${cx} ${cy})" stroke-linecap="round"/>
+    ${tx(cx, cy + 8, big, 'text-anchor="middle" font-size="26" font-weight="800"')}${tx(cx, cy + r + 30, small, 'text-anchor="middle" font-size="13"')}`;
+}
+const HEART = 'M12 21s-7-4.4-9.5-8.6C.6 9.1 2.3 5 6.2 5c2.2 0 3.6 1.2 5.8 3.6C14.2 6.2 15.6 5 17.8 5c3.9 0 5.6 4.1 3.7 7.4C19 16.6 12 21 12 21z';
+function dots100(x0, y0, n, label) {
+  let h = '';
+  for (let i = 0; i < 100; i++) h += `<circle cx="${x0 + (i % 10) * 12 + 5}" cy="${y0 + Math.floor(i / 10) * 12 + 5}" r="4.2" class="${i < n ? 'a' : 'm'}"/>`;
+  return h + tx(x0 + 60, y0 + 140, label, 'text-anchor="middle" font-size="14"');
+}
+const DIV = [[2011,13681],[2012,13251],[2013,13989],[2014,13915],[2015,14170],[2016,13775],[2017,13485],[2018,13145],[2019,13365],[2020,13478],[2021,12166],[2022,11370],[2023,11475],[2024,11869]];
+function divBars() {
+  const base = 168, H = 130, max = 15000, step = 18.5;
+  const y = v => base - v / max * H;
+  let h = `<line x1="50" x2="312" y1="${y(10000).toFixed(1)}" y2="${y(10000).toFixed(1)}" class="sm" stroke-dasharray="3 4"/>` + tx(46, y(10000) + 4, '10 000', 'text-anchor="end" font-size="11" opacity=".8"') + tx(46, base + 4, '0', 'text-anchor="end" font-size="11" opacity=".8"');
+  DIV.forEach(([yr, v], i) => {
+    const x = 52 + i * step, top = y(v);
+    h += `<rect x="${x}" y="${top.toFixed(1)}" width="14" height="${(base - top).toFixed(1)}" rx="2" class="${i === DIV.length - 1 ? 'a' : 'm'}"/>`;
+    if ([2011, 2015, 2020, 2024].includes(yr)) h += tx(x + 7, base + 16, yr, 'text-anchor="middle" font-size="11"');
+    if (yr === 2015) h += tx(x + 7, top - 6, '14 170', 'text-anchor="middle" font-size="11"');
+    if (yr === 2024) h += tx(x + 7, top - 6, '11 869', 'text-anchor="middle" font-size="11" class="at"');
+  });
+  return h;
+}
+function ageBars() {
+  const rows = [['Naiset, 1. kerta', 32.6], ['Miehet, 1. kerta', 34.4], ['Naiset, 2. kerta', 46.4], ['Miehet, 2. kerta', 49.2]];
+  return rows.map(([l, v], i) => {
+    const y = 22 + i * 44, w = v / 55 * 170;
+    return tx(0, y + 17, l, 'font-size="12"') + `<rect x="112" y="${y}" width="${w.toFixed(1)}" height="26" rx="6" class="${i < 2 ? 'a' : 'm'}"/>` + tx(112 + w + 6, y + 18, String(v).replace('.', ',') + ' v', 'font-size="14" font-weight="800"');
+  }).join('');
+}
+const SLIDES = [
+  {t:'Notko tulee, ja se menee ohi', c:'Tyytyväisyys laskee useimmilla noin kymmeneen vuoteen asti ja nousee sen jälkeen.', l:'Tuettu', s:'Bühler ym. 2021, meta-analyysi', sch:1,
+   v:`<line x1="30" y1="170" x2="300" y2="170" class="sw" stroke-width="2"/>${tx(30, 24, 'tyytyväisyys', 'font-size="12" opacity=".8"')}
+      <path d="M30 50 C80 60 120 150 165 150 C210 150 250 95 300 88" class="sa" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="165" cy="150" r="7" class="w"/>${tx(165, 136, 'notko', 'text-anchor="middle" font-size="13"')}
+      ${[0, 5, 10, 15, 20].map(t => tx(30 + t * 13.5, 188, t + ' v', 'text-anchor="middle" font-size="12"')).join('')}`},
+  {t:'Häähuuma tasaantuu noin kahdessa vuodessa', c:'Avioliiton tuoma onnen nousu palasi keskimäärin lähtötasolle noin kahdessa vuodessa. Se on tavallista, ei huono merkki.', l:'Tuettu', s:'Lucas ym. 2003', sch:1,
+   v:`<line x1="30" y1="170" x2="300" y2="170" class="sw" stroke-width="2"/>
+      <line x1="30" y1="122" x2="300" y2="122" class="sm" stroke-width="2" stroke-dasharray="5 5"/>${tx(300, 114, 'lähtötaso', 'text-anchor="end" font-size="12" opacity=".8"')}
+      <path d="M30 122 C70 122 95 58 120 54 C150 50 180 118 210 122 L300 122" class="sa" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="120" cy="54" r="7" class="w"/>${tx(120, 188, 'häät', 'text-anchor="middle" font-size="12"')}${tx(210, 188, '+2 v', 'text-anchor="middle" font-size="12"')}${tx(300, 188, '+4 v', 'text-anchor="middle" font-size="12"')}${tx(30, 188, '−2 v', 'text-anchor="middle" font-size="12"')}`},
+  {t:'Vauva koettelee 9 paria kymmenestä', c:'Noin 90 % pareista koki tyytyväisyyden laskun ensimmäisen lapsen jälkeen. Notko näkyy myös lapsettomilla, joten vauva ei ole ainoa syy.', l:'Tuettu', s:'Doss ym. 2009; Mitnick ym. 2009',
+   v:`${Array.from({length: 10}, (_, i) => `<path d="${HEART}" transform="translate(${22 + (i % 5) * 58} ${40 + Math.floor(i / 5) * 62}) scale(2)" class="${i < 9 ? 'a' : 'm'}"/>`).join('')}${tx(160, 190, '9 / 10', 'text-anchor="middle" font-size="16" font-weight="800"')}`},
+  {t:'Pienet vastaukset ratkaisevat', c:'Kun toinen sanoi jotain ohimennen, kuinka usein puoliso vastasi? Kuuden vuoden päästä yhä yhdessä olleet noin 86 %, eronneet noin 33 % ajasta.', l:'Osittain', s:'Gottman ym., vastanaineiden seuranta',
+   v:donut(85, 88, 52, 86, '86 %', 'yhä yhdessä') + donut(235, 88, 52, 33, '33 %', 'eronneet')},
+  {t:'Useimpia riitoja ei ratkaista', c:'Noin 69 % parien ongelmista oli pysyviä luonne-eroja. Tavoite on puhua niistä hyvässä hengessä, ei voittaa.', l:'Osittain', s:'Gottman 1999',
+   v:donut(160, 92, 66, 69, '69 %', 'pysyviä ongelmia')},
+  {t:'Neljä riidan varoitusmerkkiä', c:'Arvostelu, ylenkatse, puolustautuminen ja mykistyminen. Ylenkatse ennusti eroa vahvimmin.', l:'Osittain', s:'Gottman 1994',
+   v:[['Arvostelu', 20, 18], ['Ylenkatse', 165, 18], ['Puolustautuminen', 20, 108], ['Mykistyminen', 165, 108]].map(([n, x, y]) => n === 'Ylenkatse'
+      ? `<rect x="${x}" y="${y}" width="135" height="76" rx="14" class="a"/>${tx(x + 67.5, y + 36, n, 'text-anchor="middle" font-size="16" font-weight="800"')}${tx(x + 67.5, y + 56, 'vahvin merkki', 'text-anchor="middle" font-size="12"')}`
+      : `<rect x="${x}" y="${y}" width="135" height="76" rx="14" class="sm" stroke-width="2"/>${tx(x + 67.5, y + 44, n, 'text-anchor="middle" font-size="14"')}`).join('')},
+  {t:'Raha on riidanaiheista vaarallisin', c:'4 574 parin aineistossa rahariidat ennustivat eroa vahvimmin. Tulotaso ei selittänyt sitä. Ratkaisevaa oli, miten rahasta riideltiin.', l:'Osittain', s:'Dew, Britt & Huston 2012', note:'Pallon koko havainnollistaa, ei mittaa.',
+   v:`<circle cx="95" cy="98" r="70" class="a"/>${tx(95, 106, '€', 'text-anchor="middle" font-size="64" font-weight="800"')}${tx(95, 140, 'Raha', 'text-anchor="middle" font-size="15" font-weight="800"')}
+      ${['Kotityöt', 'Ajankäyttö', 'Sukulaiset', 'Seksi'].map((n, i) => `<rect x="190" y="${26 + i * 40}" width="120" height="30" rx="15" class="m"/>${tx(250, 46 + i * 40, n, 'text-anchor="middle" font-size="13"')}`).join('')}`},
+  {t:'Kerran viikossa riittää', c:'Hyvinvointi kasvoi seksin myötä noin kerran viikossa asti. Sitä useammin käyrä tasaantui.', l:'Tuettu', s:'Muise, Schimmack & Impett 2016, yli 30\u00a0000 vastaajaa', sch:1,
+   v:`<line x1="30" y1="170" x2="300" y2="170" class="sw" stroke-width="2"/>${tx(30, 24, 'hyvinvointi', 'font-size="12" opacity=".8"')}
+      <path d="M30 158 C80 146 130 72 170 62 L300 60" class="sa" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="170" cy="62" r="7" class="w"/>${tx(40, 188, 'harvoin', 'text-anchor="start" font-size="12"')}${tx(170, 188, 'kerran viikossa', 'text-anchor="middle" font-size="12"')}${tx(300, 188, 'useammin', 'text-anchor="end" font-size="12"')}`},
+  {t:'Yövuoro koettelee eniten', c:'Kiinteä yötyö liittyi suurempaan eroriskiin. Ilta- ja viikonlopputyössä samaa yhteyttä ei näkynyt.', l:'Osittain', s:'Presser 2000; Kalil ym. 2010',
+   v:`<circle cx="60" cy="70" r="30" class="w"/><circle cx="74" cy="60" r="27" class="bg"/>
+      <path d="M136 86 A24 24 0 0 1 184 86 Z" class="w"/>${[[160, 44, 160, 54], [128, 56, 135, 63], [192, 56, 185, 63], [118, 76, 127, 77], [202, 76, 193, 77]].map(([a, b, c, d]) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="sw" stroke-width="4" stroke-linecap="round"/>`).join('')}<line x1="118" y1="94" x2="202" y2="94" class="sw" stroke-width="4" stroke-linecap="round"/>
+      <rect x="236" y="44" width="52" height="48" rx="6" class="sw" stroke-width="4"/><rect x="236" y="44" width="52" height="14" rx="4" class="w"/>
+      ${tx(60, 130, 'Yötyö', 'text-anchor="middle" font-size="15" font-weight="800"')}${tx(60, 154, 'eroriski ↑', 'text-anchor="middle" font-size="14" font-weight="800" class="at"')}
+      ${tx(160, 130, 'Iltatyö', 'text-anchor="middle" font-size="15" font-weight="800"')}${tx(160, 154, 'ei samaa', 'text-anchor="middle" font-size="13"')}${tx(160, 172, 'yhteyttä', 'text-anchor="middle" font-size="13"')}
+      ${tx(262, 130, 'Viikonloppu', 'text-anchor="middle" font-size="15" font-weight="800"')}${tx(262, 154, 'ei samaa', 'text-anchor="middle" font-size="13"')}${tx(262, 172, 'yhteyttä', 'text-anchor="middle" font-size="13"')}`},
+  {t:'Avioeroja vähemmän kuin 2010-luvulla', c:'Avioerojen määrä Suomessa vuosina 2011–2024. Viime vuosina eroja on ollut vajaat 12 000 vuodessa.', l:'Tilasto', s:'Tilastokeskus, puolisot eri sukupuolta',
+   v:divBars()},
+  {t:'Eroon päättynyt liitto kesti keskimäärin 11 vuotta', c:'Vuonna 2024 eroon päättynyt avioliitto oli kestänyt keskimäärin 11 vuotta (naisen avioliitot). Tutkimuksissa tyytyväisyyden notko osuu samaan kohtaan.', l:'Tilasto', s:'Tilastokeskus 2025; Bühler ym. 2021',
+   v:`<rect x="${30 + 8 * 10.8}" y="100" width="${4 * 10.8}" height="40" rx="6" class="m"/>${tx(30 + 10 * 10.8, 158, 'notko', 'text-anchor="middle" font-size="12" opacity=".85"')}
+      <line x1="30" y1="120" x2="300" y2="120" class="sw" stroke-width="3"/>
+      ${[0, 5, 10, 15, 20, 25].map(t => `<line x1="${30 + t * 10.8}" x2="${30 + t * 10.8}" y1="114" y2="126" class="sw" stroke-width="2"/>` + tx(30 + t * 10.8, 184, t + ' v', 'text-anchor="middle" font-size="12"')).join('')}
+      <circle cx="${30 + 11 * 10.8}" cy="120" r="10" class="a"/>${tx(30 + 11 * 10.8, 80, '11 v', 'text-anchor="middle" font-size="40" font-weight="800" class="at"')}`},
+  {t:'Naimisiin reilusti yli kolmekymppisinä', c:'Keski-ikä avioliittoa solmittaessa vuonna 2025, kun puolisot olivat eri sukupuolta.', l:'Tilasto', s:'Tilastokeskus: Siviilisäädyn muutokset 2025',
+   v:ageBars()},
+  {t:'Joka toinen menee naimisiin', c:'Jos vuoden 2025 tahti jatkuisi, naimattomista naisista 51 % ja miehistä 46 % menisi naimisiin ennen 50 vuoden ikää.', l:'Tilasto', s:'Tilastokeskus 2026',
+   v:dots100(26, 20, 51, 'Naiset 51 %') + dots100(176, 20, 46, 'Miehet 46 %')}
+];
+let slideIx = 0;
+function renderSlides() {
+  $('car').innerHTML = SLIDES.map((x, i) => `<article class="sl" aria-label="Kuva ${i + 1}/${SLIDES.length}: ${esc(x.t)}">
+    <h3>${esc(x.t)}</h3><svg ${V} aria-label="${esc(x.t)}">${x.v}</svg>
+    <p>${esc(x.c)}</p>
+    <div class="so"><span class="lbl ${x.l}">${x.l}</span>${esc(x.s)}</div>
+    ${x.sch ? '<div class="sch">Kaavio on suuntaa antava: käyrän muoto tutkimuksen mukaan, ei mitattuja lukuja.</div>' : ''}
+    ${x.note ? `<div class="sch">${esc(x.note)}</div>` : ''}</article>`).join('');
+  $('carDots').innerHTML = SLIDES.map(() => '<span></span>').join('');
+  markSlide(0);
+}
+function markSlide(i) {
+  slideIx = i;
+  $('kuvCnt').textContent = (i + 1) + ' / ' + SLIDES.length;
+  [...$('carDots').children].forEach((d, k) => d.classList.toggle('on', k === i));
+  $('carPrev').disabled = i === 0;
+  $('carNext').disabled = i === SLIDES.length - 1;
+}
+function goSlide(i) {
+  i = Math.max(0, Math.min(SLIDES.length - 1, i));
+  const car = $('car'), el = car.children[i];
+  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  car.scrollTo({left: el.offsetLeft, behavior: smooth ? 'smooth' : 'auto'});
+  markSlide(i);
+}
+let carTick = 0;
+$('car').addEventListener('scroll', () => {
+  if (carTick) return;
+  carTick = requestAnimationFrame(() => {
+    carTick = 0;
+    const car = $('car');
+    let best = 0, bd = Infinity;
+    [...car.children].forEach((el, k) => { const d = Math.abs(el.offsetLeft - car.scrollLeft); if (d < bd) { bd = d; best = k; } });
+    if (best !== slideIx) markSlide(best);
+  });
+}, {passive: true});
+$('car').addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') { e.preventDefault(); goSlide(slideIx + 1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); goSlide(slideIx - 1); }
+});
+
 /* ---------- Pelisäännöt ---------- */
 function renderRules() {
   $('rules').innerHTML = RULES.map(r => `<div class="card rule"><h3>${esc(r.t)}</h3><p>${esc(r.x)}</p>
@@ -557,6 +710,8 @@ document.addEventListener('click', e => {
   if (b.dataset.ph != null) { const i = +b.dataset.ph; const yrs = yearsTogether(); view = (S.y != null && phaseOf(yrs) === i) ? null : i; renderPhase(); return; }
   if (b.id === 'backMine') { view = null; renderPhase(); return; }
   if (b.id === 'factBtn') { nextFact(); return; }
+  if (b.id === 'carPrev') { goSlide(slideIx - 1); return; }
+  if (b.id === 'carNext') { goSlide(slideIx + 1); return; }
   if (b.dataset.sit) {
     const id = b.dataset.sit, on = draft.s.includes(id);
     draft.s = on ? draft.s.filter(x => x !== id) : draft.s.concat(id);
@@ -605,6 +760,7 @@ document.addEventListener('change', e => { if (e.target.tagName === 'SELECT' && 
 /* ---------- Käynnistys ---------- */
 $('ver').textContent = APP_VERSION;
 renderRules();
+renderSlides();
 renderPhase();
 const H = window.claude && window.claude.hot;
 if (H) {
