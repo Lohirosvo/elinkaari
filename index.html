@@ -108,6 +108,12 @@ select{font:inherit;font-size:16px;min-height:48px;width:100%;max-width:220px;pa
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);font-size:15px}
 .chips button[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+.fact h2{font-size:20px;margin-bottom:6px}
+.fact .lead{font-size:18px;font-weight:600}
+.fact .cnt{font-size:13px;color:var(--mut);font-weight:600}
+.fact .show{animation:fin .35s ease-out}
+@keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.lbl.Tilasto{color:var(--ink)}
 .remind{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .remind p{margin:0;font-weight:600}
 </style>
@@ -125,6 +131,12 @@ select{font:inherit;font-size:16px;min-height:48px;width:100%;max-width:220px;pa
 
     <div id="phaseView">
       <div class="card today" id="todayCard"><small>Tämän päivän teko</small><p id="todayTxt"></p></div>
+      <div class="card fact" id="factCard" aria-live="polite">
+        <h2>Tiesitkö? <span class="cnt" id="factCnt"></span></h2>
+        <div id="factBody" hidden><p class="lead" id="factTxt"></p><p class="note" id="factSrc"></p></div>
+        <p class="note" id="factHint">Sovellus arpoo tutkimuksiin ja tilastoihin perustuvan faktan. Sama ei toistu ennen kuin kaikki on käyty läpi.</p>
+        <div class="row"><button class="btn" id="factBtn" type="button">Kerro jokin fakta</button></div>
+      </div>
       <div class="card remind" id="remind" hidden><p id="remindTxt"></p><button class="btn ghost" type="button" data-goto="kunto">Kuntoarvioon</button></div>
       <div class="card" id="phaseCard"></div>
       <div class="card" id="sitCard" hidden></div>
@@ -181,6 +193,7 @@ select{font:inherit;font-size:16px;min-height:48px;width:100%;max-width:220px;pa
         <div><span class="lbl Tuettu">Tuettu</span>useita tutkimuksia tai laaja aineisto</div>
         <div><span class="lbl Osittain">Osittain</span>tutkimusnäyttöä, mutta rajattua tai yhden tutkimusryhmän</div>
         <div><span class="lbl Näkemys">Näkemys</span>käytännön neuvo, ei omaa tutkimusta</div>
+        <div><span class="lbl Tilasto">Tilasto</span>Tilastokeskuksen virallinen tilasto</div>
       </div>
     </div>
     <div id="rules"></div>
@@ -206,7 +219,7 @@ footer .btn{min-height:44px;font-size:14px}
 
 <script>
 {
-const APP_VERSION = '2027.01.01-1'; /* päivitä samalla sw.js:n VERSION */
+const APP_VERSION = '2027.01.01-2'; /* päivitä samalla sw.js:n VERSION */
 
 /* ---------- Sisältö ---------- */
 const PH = [
@@ -274,6 +287,38 @@ const RULES = [
   {t:'Notkahdus on normaali', x:'Tyytyväisyys laskee useimmilla noin kymmeneen vuoteen asti ja nousee sitten. Notko ei tarkoita, että valinta oli väärä.', l:'Tuettu', s:'Bühler ym. 2021, meta-analyysi pitkittäistutkimuksista.'}
 ];
 
+const FACTS = [
+  ['Suomessa solmittiin vuonna 2025 yhteensä 22 082 avioliittoa.', 'Tilasto', 'Tilastokeskus: Siviilisäädyn muutokset 2025'],
+  ['Vuonna 2024 eroon päättynyt avioliitto oli kestänyt keskimäärin 11 vuotta (naisen avioliitot). Tutkimuksissa tyytyväisyys on tyypillisesti matalimmillaan noin kymmenen vuoden kohdalla.', 'Tilasto', 'Tilastokeskus 2025; Bühler ym. 2021'],
+  ['Vuonna 2025 naiset menivät ensimmäistä kertaa naimisiin keskimäärin 32,6-vuotiaina ja miehet 34,4-vuotiaina.', 'Tilasto', 'Tilastokeskus: Siviilisäädyn muutokset 2025'],
+  ['Jos vuoden 2025 tahti jatkuisi, naimattomista naisista 51 % ja miehistä 46 % menisi naimisiin ennen 50 vuoden ikää.', 'Tilasto', 'Tilastokeskus 2026'],
+  ['Vuonna 2024 avioliittoja solmittiin 21 420 ja eroon päättyi 11 869. Luvut koskevat eri pareja, joten niistä ei voi laskea eroprosenttia.', 'Tilasto', 'Tilastokeskus: Siviilisäädyn muutokset 2024'],
+  ['Avioliiton tuoma onnellisuuden nousu palasi keskimäärin lähtötasolle noin kahdessa vuodessa.', 'Tuettu', 'Lucas ym. 2003'],
+  ['Noin 90 % pareista koki tyytyväisyyden laskun ensimmäisen lapsen jälkeen.', 'Tuettu', 'Doss ym. 2009'],
+  ['Tyytyväisyys laskee ajan myötä myös lapsettomilla pareilla, joten lapset eivät yksin selitä notkoa.', 'Tuettu', 'Mitnick ym. 2009, meta-analyysi'],
+  ['Tyytyväisyys on tyypillisesti matalimmillaan noin kymmenen vuoden kohdalla ja nousee sen jälkeen.', 'Tuettu', 'Bühler ym. 2021, meta-analyysi'],
+  ['Noin 69 % parien ongelmista oli pysyviä: niitä ei ratkaista, vaan niiden kanssa opitaan elämään.', 'Osittain', 'Gottman 1999'],
+  ['Vastanaineet, jotka olivat kuuden vuoden päästä yhä yhdessä, olivat vastanneet toisen pieniin yrityksiin noin 86 % ajasta. Eronneet vain noin 33 %.', 'Osittain', 'Gottman ym.'],
+  ['Rahaerimielisyydet ennustivat eroa vahvimmin muista riidanaiheista, eikä tulotaso selittänyt sitä. Aineistossa oli 4 574 paria.', 'Osittain', 'Dew, Britt & Huston 2012'],
+  ['Rahariidat olivat muita riitoja pidempiä ja kiivaampia.', 'Osittain', 'Dew, Britt & Huston 2012'],
+  ['Miehillä rahariidat olivat ainoa eroa ennustanut riidanaihe. Naisilla myös riidat seksistä, mutta raha ennusti vahvemmin.', 'Osittain', 'Dew ym. 2012, tutkijan haastattelu'],
+  ['Hyvinvointi kasvoi seksin myötä noin kerran viikossa asti. Sitä useammin lisähyötyä ei enää näkynyt.', 'Tuettu', 'Muise, Schimmack & Impett 2016, yli 30 000 vastaajaa'],
+  ['Kun pareja pyydettiin tuplaamaan seksin määrä, hyvinvointi ei kasvanut.', 'Osittain', 'Loewenstein ym. 2015, Muise ym. 2016 mukaan'],
+  ['Kiinteä yötyö liittyi suurempaan eroriskiin. Ilta- ja viikonlopputyössä yhteyttä ei näkynyt samalla tavalla.', 'Osittain', 'Presser 2000; Kalil ym. 2010'],
+  ['Uudet ja vähän jännittävät yhteiset kokemukset nostivat parien tyytyväisyyttä kokeissa enemmän kuin tuttu tekeminen.', 'Tuettu', 'Aron ym. 2000'],
+  ['Innostunut vastaus toisen hyviin uutisiin ennusti suhteen laatua jopa vahvemmin kuin tuki huonoissa uutisissa.', 'Tuettu', 'Gable ym. 2006'],
+  ['Kun lapset muuttivat pois, naisten tyytyväisyys suhteeseen nousi.', 'Osittain', 'Gorchoff, John & Helson 2008'],
+  ['Osalla pitkään naimisissa olleista voimakas romanttinen rakkaus näkyi yhä aivokuvissa.', 'Osittain', 'Acevedo ym. 2012, pieni otos'],
+  ['Myöhäisiä eroja ei ennustanut riitely vaan myönteisten tunteiden puute.', 'Osittain', 'Gottman & Levenson 2000, 14 vuoden seuranta'],
+  ['Riitakeskustelun kolme ensimmäistä minuuttia ennustivat eroa.', 'Osittain', 'Carrère & Gottman 1999'],
+  ['Ylenkatse ennusti eroa vahvimmin niin sanotuista neljästä ratsumiehestä.', 'Osittain', 'Gottman 1994'],
+  ['Arjen kiitollisuus toimi kuin suhteen tehosterokote: kiitollisuus toisen pienestä teosta lisäsi yhteyden tunnetta.', 'Osittain', 'Algoe, Gable & Maisel 2010, parien päiväkirjat'],
+  ['Kiitollisuuden tunne kumppania kohtaan ennusti, ketkä olivat yhä yhdessä yhdeksän kuukauden päästä.', 'Osittain', 'Gordon ym. 2012'],
+  ['Mitä enemmän pari nauroi yhdessä kertoessaan, miten tapasi, sitä läheisemmäksi ja tuetummaksi suhde koettiin.', 'Osittain', 'Kurtz & Algoe 2015, 71 paria'],
+  ['Eläkkeelle siirtyminen lisäsi ristiriitoja hetkellisesti, etenkin kun toinen jäi eläkkeelle ja toinen jatkoi töissä.', 'Osittain', 'Moen, Kim & Hofmeister 2001'],
+  ['Huuma kesti haastatteluissa tyypillisesti muutamasta kuukaudesta muutamaan vuoteen.', 'Osittain', 'Tennov 1979']
+];
+
 const DAILY = [
   'Kysy tänään: mikä oli päiväsi paras hetki?',
   'Halaa tänään kunnolla, ei vain ohimennen.',
@@ -289,10 +334,11 @@ const DAILY = [
 const KEY = 'elinkaari-v1';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let S = {y:null, s:[], h:[]};
+let S = {y:null, s:[], h:[], f:[]};
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
 if (!Array.isArray(S.s)) S.s = [];
 if (!Array.isArray(S.h)) S.h = [];
+if (!Array.isArray(S.f)) S.f = [];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 const now = new Date();
@@ -463,6 +509,30 @@ function finishQuiz() {
   quiz = {step: 'res', entry};
 }
 
+/* ---------- Fakta ---------- */
+let lastFact = -1;
+function nextFact() {
+  /* S.f = jäljellä olevat faktat; kun tyhjä, sekoitetaan uusi kierros */
+  S.f = S.f.filter(i => Number.isInteger(i) && i >= 0 && i < FACTS.length);
+  if (!S.f.length) {
+    const bag = FACTS.map((_, i) => i);
+    for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+    if (bag.length > 1 && bag[0] === lastFact) bag.push(bag.shift());
+    S.f = bag;
+  }
+  const i = S.f.shift();
+  lastFact = i;
+  save();
+  const [t, l, src] = FACTS[i];
+  $('factTxt').textContent = t;
+  $('factSrc').innerHTML = `<span class="lbl ${l}">${l}</span>${esc(src)}`;
+  $('factCnt').textContent = (FACTS.length - S.f.length) + '/' + FACTS.length;
+  const body = $('factBody');
+  body.hidden = false; $('factHint').hidden = true;
+  body.classList.remove('show'); void body.offsetWidth; body.classList.add('show');
+  $('factBtn').textContent = 'Kerro toinen';
+}
+
 /* ---------- Pelisäännöt ---------- */
 function renderRules() {
   $('rules').innerHTML = RULES.map(r => `<div class="card rule"><h3>${esc(r.t)}</h3><p>${esc(r.x)}</p>
@@ -486,6 +556,7 @@ document.addEventListener('click', e => {
   if (b.dataset.goto) { setTab(b.dataset.goto, true); return; }
   if (b.dataset.ph != null) { const i = +b.dataset.ph; const yrs = yearsTogether(); view = (S.y != null && phaseOf(yrs) === i) ? null : i; renderPhase(); return; }
   if (b.id === 'backMine') { view = null; renderPhase(); return; }
+  if (b.id === 'factBtn') { nextFact(); return; }
   if (b.dataset.sit) {
     const id = b.dataset.sit, on = draft.s.includes(id);
     draft.s = on ? draft.s.filter(x => x !== id) : draft.s.concat(id);
@@ -523,7 +594,7 @@ document.addEventListener('click', e => {
   if (b.id === 'wipe') {
     if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = 'Vahvista: poista kaikki tiedot'; setTimeout(() => { if (b.dataset.arm) { delete b.dataset.arm; b.textContent = 'Tyhjennä kaikki tiedot'; } }, 5000); return; }
     try { localStorage.removeItem(KEY); } catch (err) {}
-    S = {y: null, s: [], h: []}; draft = null; view = null; quiz = null;
+    S = {y: null, s: [], h: [], f: []}; draft = null; $('factBody').hidden = true; $('factHint').hidden = false; $('factBtn').textContent = 'Kerro jokin fakta'; $('factCnt').textContent = ''; view = null; quiz = null;
     delete b.dataset.arm; b.textContent = 'Tiedot tyhjennetty';
     $('editHost').innerHTML = '';
     renderPhase(); renderKunto(); setTab('vaihe', true);
